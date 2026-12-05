@@ -9,7 +9,10 @@ où sont les données et les règles à ne jamais enfreindre.
   de façon courte, et explique simplement : il n'est pas développeur.
 - L'appli sert à ses soirées cocktails à la maison :
   - **la carte** pour les invités : publique, accessible par QR code ;
-  - **l'espace barman** pour Quentin, protégé par un code PIN. Il contient les recettes, le stock, les courses et l'éditeur.
+  - **l'espace barman** pour Quentin, protégé par un code PIN. Il contient les commandes, les recettes, le stock,
+    les courses, les stats et l'éditeur ;
+  - le **mode soirée** : quand Quentin l'ouvre, les invités commandent depuis la carte et il reçoit les commandes
+    dans l'onglet Commandes (sonnerie + vibration).
 - En ligne : **https://le-bar.vercel.app** (alias : le-bar-we-caps.vercel.app).
 
 ## 2. Règles d'or
@@ -40,7 +43,7 @@ Deux services seulement : **Vercel** et **GitHub**. Pas de Supabase.
 | Variables d'env. | `BAR_PIN` (le code barman, sensible), `BLOB_STORE_ID` + `BLOB_WEBHOOK_PUBLIC_KEY` (ajoutées en connectant le store au projet : @vercel/blob s'authentifie alors par OIDC, sans `BLOB_READ_WRITE_TOKEN`). |
 
 `vercel.json` contient `buildCommand: node build.mjs` et `outputDirectory: public`. `build.mjs` copie simplement
-`index.html` dans `public/`. Les fichiers de `api/` deviennent des fonctions serverless : `/api/menu` et `/api/admin`.
+`index.html` dans `public/`. Les fichiers de `api/` deviennent des fonctions serverless : `/api/menu`, `/api/order` et `/api/admin`.
 Les fichiers dont le nom commence par `_` ne sont pas exposés : ce sont des modules internes.
 
 Protection Vercel : seuls les déploiements *preview* sont protégés. La production est publique, et c'est voulu
@@ -53,10 +56,12 @@ index.html       Toute la page : HTML, CSS et JS (carte + espace barman). Plan d
 build.mjs        Copie index.html -> public/index.html (étape de build Vercel).
 vercel.json      Config de build.
 package.json     Dépendance @vercel/blob, Node 22.
-api/menu.js      GET : carte publique (publicMenu).
+api/menu.js      GET : carte publique (publicMenu). ?orders=id1,id2 ajoute le statut des commandes de l'invité.
+api/order.js     POST public : un invité passe (add) ou annule (cancel) une commande en mode soirée. Garde-fous en tête du fichier.
 api/admin.js     POST : toutes les actions barman, protégées par le PIN. La liste est en tête du fichier.
+api/_orders.js   Outils commandes (rid, trimOrders), partagés par admin.js et order.js.
 api/_logic.js    Règles métier : disponibilité, doses, déductions. Copié dans index.html.
-api/_store.js    Lecture et écriture de bar/state.json dans Vercel Blob.
+api/_store.js    Lecture et écriture de bar/state.json dans Vercel Blob (+ mutate() : lecture/modif/écriture avec 4 essais).
 api/_seed.js     Données de départ, utilisées seulement si le Blob est vide.
 ```
 
@@ -93,11 +98,23 @@ api/_seed.js     Données de départ, utilisées seulement si le Blob est vide.
       ],
       method: "",             // texte libre (préparation)
       onMenu: true,           // visible sur la carte publique
-      served: 0,              // compteur de services
-      order: 18
+      served: 0,              // compteur de services (depuis toujours)
+      order: 18,
+      color: "",              // facultatif : "#rrggbb" (une des couleurs PAL de index.html) ; vide = couleur auto d'après l'id
+      glass: ""               // facultatif : coupe|martini|highball|rocks|shot|tiki ; vide = d'après la famille (GLASS_BY_FAM)
     }
   },
-  settings: { hideOut: false }, // true = la carte publique cache les cocktails indisponibles (sinon : "indisponible")
+  settings: {
+    hideOut: false,           // true = la carte publique cache les cocktails indisponibles (sinon : "Épuisé ce soir")
+    party: { on: true, start: 1796500000000 }  // mode soirée ouvert (on:false quand fermé)
+  },
+  orders: [                   // commandes des invités (toutes les 'new' + les 150 dernières traitées)
+    { id: "mxar…", c: "mai-tai", n: "Mai tai", g: "Léa", note: "sans glace", at: 1796…, st: "new" }  // st: new|done|cancelled, done: date, byGuest: annulée par l'invité
+  ],
+  log: [                      // journal des services, 1 ligne par cocktail servi (1500 max) -> onglet Stats
+    { id: "…", at: 1796…, c: "mai-tai", n: "Mai tai", d: { "rhum-ambre": 3 }, g: "Léa" }  // d = quantités déduites, g = invité si commande
+  ],
+  parties: [ { start: 1796…, end: 1796… } ],  // soirées terminées (60 max) -> périodes de l'onglet Stats
   updatedAt: 1796397366462
 }
 ```
@@ -135,6 +152,24 @@ reçoivent un suffixe aléatoire (`slug()`).
   Le bouton ajoute `bottle`.
 - **Carte publique** : `publicMenu` n'expose ni les stocks ni les doses. Les « Créations maison » forment une
   section à part, avec badge et créateur. La page se rafraîchit toutes les 15 s.
+- **Mode soirée** (onglet Commandes) :
+  - « Ouvrir la soirée » (action `party`) : `publicMenu` renvoie `party:true`, la carte affiche « Commander ».
+  - L'invité donne son prénom (+ précision facultative) → `POST /api/order`. Refusé si soirée fermée, cocktail
+    indisponible ou hors carte, sans prénom, 3 commandes en attente pour ce prénom, ou 40 en attente au total.
+    **Une commande ne touche jamais au stock.**
+  - Le téléphone de l'invité garde ses ids (localStorage `bar-orders`) et suit le statut via `/api/menu?orders=` :
+    bandeau « Mes commandes » (En préparation / Prêt ! / Annulée), il peut annuler tant que c'est en attente.
+  - Le barman rafraîchit toutes les 5 s pendant une soirée : nouvelle commande = sonnerie, vibration, toast,
+    badge et compteur dans le titre de l'onglet. L'écran reste allumé (Wake Lock) sur l'onglet Commandes.
+  - « Servir » une commande = le service normal (`serve` avec `orderId`) : stock déduit, commande « servie ».
+    « Refuser » = action `order` status `cancelled` (toast Annuler pour la remettre en attente).
+  - « Fermer la soirée » range la soirée dans `parties` et refuse les commandes encore en attente.
+- **Stats** : calculées dans le navigateur à partir de `log` (et de `served` pour « Depuis toujours », car le
+  journal n'existe que depuis déc. 2026). Périodes : soirée en cours, soirées passées, depuis toujours.
+  Affiche : nombre servi, invités, alcool versé (cl des catégories Alcool + Liqueur), classement, consommation
+  par ingrédient (≈ bouteilles), détail par invité. Annuler un service retire sa ligne du journal.
+- **Carte publique** : thème sombre « bar chic » (classe `body.night`, seulement sur la vue carte). Chaque cocktail a un
+  verre dessiné (SVG) rempli de sa couleur. Barre de familles collante pour sauter d'une section à l'autre.
 - **Concurrence** : `admin.js` lit l'état et son etag, applique l'action, puis écrit avec `ifMatch`. En cas de
   conflit, il réessaie (4 fois au maximum, et le 4e essai écrit en force). L'etag vient de `head()`, pas de `get()`
   (bug corrigé : celui de `get()` faisait échouer toutes les écritures).
@@ -177,6 +212,8 @@ Pour un petit changement, Quentin peut aussi passer par l'onglet Édition ou Sto
   - catégorie **Shooters** (mini-guinness, b-52-maison, kamikaze, lemon-drop, tequila-paf, mango-fire) ;
   - bitters facultatifs, puis bouton « + bouteille 100 ml » ;
   - choix « Pas mis » pour les facultatifs au service.
+- Déc. 2026 : carte en thème sombre avec couleur + verre par cocktail, mode soirée (commandes des invités),
+  onglet Stats (journal des services). Pas de vraies photos : un verre coloré par cocktail suffit, sans stockage d'images.
 - Jusqu'à décembre 2026, le site était déployé en envoyant les fichiers directement à Vercel, et `build.mjs`
   patchait `index.html` à la volée. Ces patchs sont maintenant intégrés à `index.html`, et le dépôt GitHub
   est la source de vérité.
@@ -191,4 +228,5 @@ le store existant, ne jamais en créer un nouveau** (il serait vide → `_seed.j
 
 - Repasser les bitters en **obligatoire** dans whisky-sour, old-fashioned et thynthyn quand il en aura acheté
   (via une migration, section 7).
-- Le `trait` est affiché au singulier (« 98 trait ») : petite amélioration possible.
+- Le `trait` est affiché au singulier dans Stock (« 98 trait ») : petite amélioration possible (les Stats l'accordent déjà).
+- Vraies photos de cocktails (upload dans Vercel Blob) si Quentin le demande un jour.

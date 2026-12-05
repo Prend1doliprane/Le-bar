@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FAF8F3">
+<meta name="theme-color" content="#12100E" id="theme-color">
 <title>Le Bar — la carte</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A8432A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16l-8 9z'/%3E%3Cpath d='M12 13v7M8 20h8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#FAF8F3;--card:#FFFFFF;--ink:#1C1A17;--sub:#5C564D;--line:#E4DED3;--accent:#A8432A;--accent-soft:#F6E6E0;--ok:#2F6B4F;--ok-soft:#E3F0E8;--warn:#8A5A00;--warn-soft:#FBF0D9;--bad:#A12A2A;--bad-soft:#F8E1E1}
 *{box-sizing:border-box}
@@ -115,7 +115,7 @@ td.cat{background:#F7F4EE;font-family:'Bricolage Grotesque',sans-serif;font-weig
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(168,67,42,.5)}100%{box-shadow:0 0 0 16px rgba(168,67,42,0)}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.anim .hero,.anim .fam,.anim .mi,.anim .card,.anim .li,.anim .tbl-wrap,.anim .empty,.anim .toolbar{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+.anim .hero,.anim .c-hero,.anim .fam,.anim .mi,.anim .ck,.anim .ord,.anim .card,.anim .li,.anim .tbl-wrap,.anim .empty,.anim .toolbar,.anim .tile,.anim .bars{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 40ms)}
 #modal.open{animation:fadeIn .18s ease both}
 #modal.open .dlg{animation:pop .25s cubic-bezier(.2,.7,.2,1) both}
 #toast.show{animation:toastIn .28s cubic-bezier(.2,.7,.2,1) both}
@@ -131,12 +131,111 @@ nav a{transition:background-color .2s,color .2s}
 .newing{animation:rise .25s ease both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ===== Carte de nuit (vue publique, classe body.night) ===== */
+body.night{--bg:#12100E;--card:#1B1815;--ink:#F3ECE1;--sub:#A99F91;--line:rgba(243,236,225,.13);--accent:#D8B26E;--accent-soft:rgba(216,178,110,.15);--bad:#E59584;--bad-soft:rgba(229,149,132,.14);--ok:#8CCFA6;--ok-soft:rgba(140,207,166,.14);background:radial-gradient(120% 55% at 50% -8%,#2B2119 0%,#12100E 62%) fixed,#12100E}
+body.night .top{background:rgba(18,16,14,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-color:var(--line)}
+body.night .brand{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:27px;color:var(--accent)}
+body.night .btn{background:transparent;border-color:var(--line);color:var(--ink)}
+body.night .btn.primary{background:var(--accent);border-color:var(--accent);color:#1A140C}
+body.night .btn.primary:hover{background:#E6C487}
+body.night .btn.ghost{color:var(--sub);border-color:transparent}
+body.night nav a{color:var(--sub)}
+body.night nav a:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+body.night nav a[aria-current="page"]{background:var(--accent);color:#1A140C}
+body.night .badge{color:#1A140C}
+body.night .dlg{background:#1E1A16;border:1px solid var(--line)}
+body.night .field input,body.night .field textarea{background:#14110F;border-color:var(--line)}
+body.night .empty{background:transparent}
+body.night #toast{background:#F3ECE1;color:#1A140C;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+body.night #toast button{border-color:rgba(26,20,12,.35);color:#1A140C}
+.c-hero{text-align:center;padding:14px 0 4px}
+.c-hero .kick{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent)}
+.c-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:50px;line-height:1;margin:10px 0 8px}
+.c-hero p{margin:0;color:var(--sub);font-size:14px}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--accent);margin-top:14px}
+.orn svg{width:14px;height:14px}
+.orn::before,.orn::after{content:"";width:52px;height:1px;background:currentColor;opacity:.5}
+.party-banner{margin:18px auto 0;max-width:520px;border:1px solid rgba(216,178,110,.45);background:linear-gradient(135deg,rgba(216,178,110,.18),rgba(216,178,110,.04));border-radius:16px;padding:12px 16px;font-size:14px;color:var(--sub)}
+.party-banner strong{color:var(--accent);display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:600}
+.famnav{position:sticky;top:var(--topH,60px);z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 16px 14px;margin:14px -16px 0;background:linear-gradient(var(--bg) 72%,transparent);scrollbar-width:none}
+.famnav::-webkit-scrollbar{display:none}
+.famnav button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(18,16,14,.6);color:var(--sub);font-size:13px;font-weight:500;white-space:nowrap}
+.famnav button:hover{color:var(--accent);border-color:var(--accent)}
+body.night .fam{margin:30px 0 14px;justify-content:center;scroll-margin-top:120px}
+body.night .fam h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:29px;font-weight:500;letter-spacing:.01em;text-transform:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+body.night .fam::before,body.night .fam::after{content:"";flex:0 1 56px;height:1px;background:var(--accent);opacity:.45}
+.fam-note{text-align:center;margin:-8px 0 14px}
+.ck-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ck{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:14px 14px 14px 12px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(255,255,255,.02) 60%);border:1px solid color-mix(in srgb,var(--c) 24%,var(--line))}
+.gl{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--c) 32%,transparent),transparent 70%);flex-shrink:0}
+.gl svg{width:46px;height:46px}
+.ck h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;line-height:1.08}
+.ck p{margin:4px 0 0;font-size:13px;color:var(--sub);line-height:1.4}
+.ck .act{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.ck .order-btn{min-height:40px;border-radius:999px;padding:0 20px;font-size:14px}
+.ck.off{opacity:.45;filter:saturate(.25)}
+.ck .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+.foot{text-align:center;margin-top:44px;font-size:12px;color:var(--sub);letter-spacing:.08em}
+.big-gl{display:grid;place-items:center;margin:0 auto}
+.big-gl .gl{width:92px;height:92px}
+.big-gl .gl svg{width:66px;height:66px}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600}
+/* Suivi des commandes de l'invité (bandeau en bas de la carte) */
+#tray{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;max-width:520px;margin:0 auto;background:rgba(30,26,22,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#F3ECE1;border:1px solid rgba(216,178,110,.38);border-radius:18px;padding:10px 14px;box-shadow:0 12px 40px rgba(0,0,0,.45);display:none}
+#tray.show{display:block;animation:rise .3s ease both}
+#tray .t-h{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#D8B26E;margin:2px 0 4px}
+#tray .t-r{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(243,236,225,.1);font-size:14px}
+#tray .t-r:first-of-type{border-top:0}
+#tray .t-r strong{flex:1;font-weight:600}
+#tray .t-s{font-size:13px;color:#A99F91}
+#tray .t-s.ready{color:#8CCFA6;font-weight:600}
+#tray .t-x{background:transparent;border:1px solid rgba(243,236,225,.22);color:#F3ECE1;border-radius:8px;min-height:32px;padding:0 10px;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#D8B26E;animation:blink 1.2s ease-in-out infinite;margin-right:6px;vertical-align:middle}
+@keyframes blink{50%{opacity:.25}}
+body.has-tray main{padding-bottom:200px}
+body.has-tray #toast{bottom:auto;top:76px}
+/* Barman : commandes */
+.party-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px}
+.party-box .grow{flex:1 1 220px}
+.party-box.on{border-color:var(--ok);background:var(--ok-soft)}
+.ord{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px}
+.ord .gl{width:56px;height:56px}
+.ord .gl svg{width:42px;height:42px}
+.ord h3{font-size:21px;font-weight:700}
+.ord .who{font-weight:600}
+.ord .acts{grid-column:1/-1;display:flex;gap:8px}
+.ord .acts .btn.primary{flex:1}
+.ord.fresh{animation:pop .45s ease both}
+/* Barman : stats */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--sub)}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.tile .v{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .v.small{font-size:20px;line-height:1.5}
+.tile .l{font-size:13px;color:var(--sub)}
+.bars{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) 1fr 2.5em;gap:10px;align-items:center;font-size:14px;min-height:30px;border-radius:6px}
+.bar:hover{background:#F7F4EE}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .f{height:16px;border-radius:0 4px 4px 0;background:var(--accent);min-width:4px}
+.bar .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+@media (max-width:480px){.bar{grid-template-columns:minmax(0,7.5em) 1fr 2.2em}}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatches label{position:relative;width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches label:has(input:checked){box-shadow:0 0 0 2px var(--ink)}
+.swatches input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.swatches .auto{background:conic-gradient(#e8b04a,#e07a5f,#b388eb,#5fa8d3,#7fc8a9,#e8b04a)}
+/* menu barman défilant sur téléphone */
+@media (max-width:700px){nav.many{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:-4px}nav.many::-webkit-scrollbar{display:none}nav.many a,nav.many .btn{flex:none}.top-in{gap:6px 16px;padding:10px 16px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand">Le Bar</div><nav id="nav" aria-label="Sections"></nav></div></header>
 <main id="app"><p class="muted">Chargement de la carte…</p></main>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title"></div>
+<div id="tray" role="region" aria-label="Mes commandes" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-btn" type="button" hidden>Annuler</button></div>
 <script>
 (function(){
@@ -151,11 +250,15 @@ nav a{transition:background-color .2s,color .2s}
      3. API               : getMenu() (public), admin() (protégé par PIN),
                             act() (file d'attente des actions barman).
      4. TOAST & MODALE    : notifications avec "Annuler", fenêtres.
-     5. ROUTING           : vues via le #hash (carte/barman/stock/courses/
-                            edition). Hors carte = PIN obligatoire.
-     6. VUES              : vCarte, vBarman (+ askChoices/serve),
-                            vStock (+ editIng), vCourses, vEdition (+ editCock).
-     7. BOOT              : 1er rendu puis rafraîchissement toutes les 15 s.
+     5. ROUTING           : vues via le #hash (carte/commandes/barman/stock/
+                            courses/stats/edition). Hors carte = PIN obligatoire.
+     6. VUES              : vCarte (+ orderCocktail, renderTray : mode soirée côté invité),
+                            vCommandes (commandes reçues, ouvrir/fermer la soirée),
+                            vBarman (+ askChoices/serve), vStock (+ editIng), vCourses,
+                            vStats (top cocktails, consommation), vEdition (+ editCock).
+     7. BOOT              : 1er rendu puis rafraîchissement : 15 s en temps normal,
+                            5 s pour le barman pendant une soirée, 6 s pour un invité
+                            qui attend sa commande.
    Le serveur renvoie TOUJOURS l'état complet après une action barman :
    applyState() remplace S.ings / S.cocks, puis refresh() redessine.
    ===================================================================== */
@@ -207,10 +310,10 @@ function publicMenu(st){
   const hide=!!(st.settings&&st.settings.hideOut);
   const list=Object.entries(st.cocktails||{}).map(([id,c])=>({...c,id}))
     .filter(c=>c.onMenu!==false)
-    .map(c=>({id:c.id,name:c.name,family:c.family,kind:c.kind==='creation'?'creation':'classique',creator:c.kind==='creation'?(c.creator||''):'',order:c.order??999,
+    .map(c=>({id:c.id,name:c.name,family:c.family,kind:c.kind==='creation'?'creation':'classique',creator:c.kind==='creation'?(c.creator||''):'',order:c.order??999,color:c.color||'',glass:c.glass||'',
       ingredients:(c.items||[]).map(it=>({name:nameOf(st,it),optional:!!it.optional})),available:missing(st,c).length===0}))
     .filter(c=>!hide||c.available);
-  return {cocktails:list,updatedAt:st.updatedAt||0};
+  return {cocktails:list,party:!!(st.settings&&st.settings.party&&st.settings.party.on),updatedAt:st.updatedAt||0};
 }
 
 /* ---------- 2. Constantes & état ---------- */
@@ -221,7 +324,11 @@ const CATS=['Alcool','Liqueur','Sirop','Bitters','Frais','Soda'];
 // Unités : cl (liquides), pièce (citron, œuf : perUnit = cl de jus par pièce), g, trait (bitters, 1 bouteille 100 ml ≈ 100 traits).
 const UNITS=['cl','pièce','g','trait'];
 // S = tout l'état côté navigateur. pin vient de sessionStorage (oublié à la fermeture de l'onglet).
-const S={menu:null,ings:{},cocks:{},settings:{hideOut:false},pin:null,loaded:false,dead:null,q:'',busy:false};
+const S={menu:null,ings:{},cocks:{},settings:{hideOut:false},orders:[],log:[],parties:[],pin:null,loaded:false,dead:null,q:'',busy:false,seen:null,fresh:new Set(),statP:null};
+// MY = commandes passées par CE téléphone (invité), gardées 12 h dans localStorage pour suivre leur statut.
+const MY={list:[]};
+try{MY.list=JSON.parse(localStorage.getItem('bar-orders')||'[]').filter(o=>o&&o.id&&Date.now()-o.at<12*3600e3)}catch(e){}
+const saveMy=()=>{try{localStorage.setItem('bar-orders',JSON.stringify(MY.list))}catch(e){}};
 try{S.pin=sessionStorage.getItem('bar-pin')}catch(e){}
 const st=()=>({ingredients:S.ings,cocktails:S.cocks,settings:S.settings});
 const $=id=>document.getElementById(id);
@@ -236,16 +343,65 @@ const cocksList=()=>Object.values(S.cocks).sort(byOrder);
 const ingsList=()=>Object.values(S.ings).sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||byOrder(a,b));
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg>';
 const isCrea=c=>c.kind==='creation';
+// Couleur et verre de chaque cocktail (carte, commandes). Champs facultatifs c.color / c.glass,
+// réglables dans l'éditeur ; sinon couleur choisie d'après l'id et verre d'après la famille.
+const PAL=['#e8b04a','#e07a5f','#d9534f','#f28482','#b388eb','#5fa8d3','#7fc8a9','#81b29a','#f2cc8f','#c97b3c','#ff9f1c','#e9d8a6'];
+const GLASSES={coupe:'Coupe',martini:'Verre à martini',highball:'Verre long',rocks:'Verre court',shot:'Shot',tiki:'Tiki'};
+const GLASS_BY_FAM={'Gin':'coupe','Rhum':'highball','Vodka':'martini','Cachaça':'rocks','Tequila':'coupe','Whisky & co':'rocks','Shooters':'shot','Sans alcool':'highball'};
+const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+const colorOf=c=>/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:PAL[hash(c.id||c.name)%PAL.length];
+const glassOf=c=>GLASSES[c.glass]?c.glass:(GLASS_BY_FAM[c.family]||'coupe');
+// s = intérieur du verre (sert de masque au liquide), l = niveau du liquide, x = pied, paille, glaçon…
+const GL={
+  coupe:{s:'M7 12h34c0 9-7 14-17 14S7 21 7 12z',l:15,x:'M24 26v13M16 40h16'},
+  martini:{s:'M6 9h36L24 27z',l:13,x:'M24 27v12M16 40h16M31 6l-6 9'},
+  highball:{s:'M13 7h22l-2 34H15z',l:15,x:'M30 2l-5 24'},
+  rocks:{s:'M9 17h30l-2.5 23h-25z',l:23,x:'M15 26.5h8v8h-8zM25 29l6-1.5 1.5 6-6 1.5z'},
+  shot:{s:'M15 13h18l-2 26H17z',l:19,x:''},
+  tiki:{s:'M13 6h22c0 5-2.5 7-2.5 12s2.5 8 2.5 14c0 5-4 9-11 9s-11-4-11-9c0-6 2.5-9 2.5-14S13 11 13 6z',l:13,x:'M19 22h3M26 22h3M21 30h6'}
+};
+function glassSvg(c){
+  const k=glassOf(c),g=GL[k],col=colorOf(c),cp='url(#gc-'+k+')';
+  return '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="gc-'+k+'"><path d="'+g.s+'"/></clipPath></defs><rect y="'+g.l+'" width="48" height="48" fill="'+col+'" clip-path="'+cp+'"/><rect y="'+g.l+'" width="48" height="1.8" fill="#fff" opacity=".4" clip-path="'+cp+'"/><path d="'+g.s+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity=".8"/>'+(g.x?'<path d="'+g.x+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>':'')+'</svg>';
+}
+const glassBox=c=>'<div class="gl" style="--c:'+colorOf(c)+'">'+glassSvg(c)+'</div>';
+const hm=ts=>new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const ago=ts=>{const m=Math.floor((Date.now()-ts)/60000);return m<1?"à l'instant":m<60?'il y a '+m+' min':hm(ts)};
+const unitTxt=(n,u)=>(u==='trait'||u==='pièce')&&n>1?u+'s':u;
+const partyOn=()=>!!(S.settings.party&&S.settings.party.on);
+const pending=()=>S.orders.filter(o=>o.st==='new').sort((x,y)=>x.at-y.at);
 const creaBadge=c=>'<span class="crea">'+STAR+(c.creator?'par '+esc(c.creator):'Création maison')+'</span>';
 
 /* ---------- 3. API ---------- */
 // /api/menu : carte publique, sans PIN. /api/admin : POST {action,...} + en-tête x-pin.
-async function getMenu(){const r=await fetch('/api/menu',{cache:'no-store'});if(!r.ok)throw new Error('menu');S.menu=await r.json();S.dead=null}
+// getMenu demande aussi le statut des commandes de cet invité (?orders=) et prévient quand l'une est prête.
+async function getMenu(){
+  const ids=MY.list.map(o=>o.id).join(',');
+  const r=await fetch('/api/menu'+(ids?'?orders='+encodeURIComponent(ids):''),{cache:'no-store'});if(!r.ok)throw new Error('menu');
+  S.menu=await r.json();S.dead=null;
+  for(const o of (S.menu.orders||[])){const m=MY.list.find(x=>x.id===o.id);if(!m||m.st===o.st)continue;
+    if(o.st==='done'){toast(o.n+' est prêt, viens le chercher !');buzz()}
+    else if(o.st==='cancelled'&&m.st==='new'&&!m.mine)toast('Le barman ne peut pas faire ton '+o.n+' pour le moment');
+    m.st=o.st;m.t=Date.now()}
+  saveMy();
+}
 function applyState(s){
   S.ings={};for(const[k,v] of Object.entries(s.ingredients||{}))S.ings[k]={...v,id:k};
   S.cocks={};for(const[k,v] of Object.entries(s.cocktails||{}))S.cocks[k]={...v,id:k};
   S.settings=s.settings||{hideOut:false};S.loaded=true;
+  S.orders=Array.isArray(s.orders)?s.orders:[];S.log=Array.isArray(s.log)?s.log:[];S.parties=Array.isArray(s.parties)?s.parties:[];
+  // Nouvelles commandes depuis le dernier chargement -> sonnerie + vibration + toast (pas au 1er chargement).
+  const pend=pending(),fresh=S.seen?pend.filter(o=>!S.seen.has(o.id)):[];
+  S.seen=new Set([...(S.seen||[]),...pend.map(o=>o.id)]);
+  if(fresh.length&&S.pin){fresh.forEach(o=>S.fresh.add(o.id));toast(fresh.length>1?fresh.length+' nouvelles commandes':'Nouvelle commande : '+fresh[0].n+' pour '+fresh[0].g);beep();buzz()}
+  document.title=(S.pin&&pend.length?'('+pend.length+') ':'')+'Le Bar — la carte';
 }
+// Alerte sonore (2 notes) et vibration. Le son n'est possible qu'après un premier appui sur la page.
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+document.addEventListener('pointerdown',()=>{if(S.pin)audio()});
+function beep(){const ac=audio();if(!ac)return;try{const t=ac.currentTime;[880,1320].forEach((fq,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t0=t+k*.18;o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.3,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.3);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.32)})}catch(e){}}
+function buzz(){try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}}
 async function admin(action,payload){
   const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json','x-pin':S.pin||''},body:JSON.stringify({action,...(payload||{})})});
   if(r.status===401){lock(true);const e=new Error('pin');e.code='pin';throw e}
@@ -276,13 +432,15 @@ const modalOpen=()=>$('modal').classList.contains('open');
 function confirmBox(title,text,okLabel,danger){return new Promise(res=>{openModal('<h2 id="dlg-title">'+esc(title)+'</h2><p>'+esc(text)+'</p><div class="dlg-actions"><button class="btn ghost" type="button" data-a="no">Annuler</button><button class="btn '+(danger?'danger':'primary')+'" type="button" data-a="ok">'+esc(okLabel)+'</button></div>',m=>{m.querySelector('[data-a="no"]').onclick=()=>{closeModal();res(false)};m.querySelector('[data-a="ok"]').onclick=()=>{closeModal();res(true)}})})}
 
 /* ---------- 5. Routing (#carte, #barman, #stock, #courses, #edition) ---------- */
-const VIEWS=[['carte','Carte'],['barman','Barman'],['stock','Stock'],['courses','Courses'],['edition','Édition']];
+const VIEWS=[['carte','Carte'],['commandes','Commandes'],['barman','Barman'],['stock','Stock'],['courses','Courses'],['stats','Stats'],['edition','Édition']];
 function view(){const h=location.hash.slice(1);const ok=VIEWS.some(v=>v[0]===h);if(!ok||(!unlocked()&&h!=='carte'))return 'carte';return h}
 function renderNav(){
   const v=view(),n=$('nav');
+  n.classList.toggle('many',unlocked());
   if(!unlocked()){n.innerHTML='<button class="btn ghost sm" type="button" id="lockBtn">Espace barman</button>';$('lockBtn').onclick=askPin;return}
-  const nb=ingsList().filter(i=>['low','out'].includes(status(i))).length;
-  n.innerHTML=VIEWS.map(([k,l])=>'<a href="#'+k+'"'+(k===v?' aria-current="page"':'')+'>'+l+(k==='courses'&&nb?' <span class="badge" aria-label="'+nb+' à acheter">'+nb+'</span>':'')+'</a>').join('')+'<button class="btn ghost sm" type="button" id="lockBtn">Verrouiller</button>';
+  const nb=ingsList().filter(i=>['low','out'].includes(status(i))).length,no=pending().length;
+  const badge=k=>k==='courses'&&nb?' <span class="badge" aria-label="'+nb+' à acheter">'+nb+'</span>':k==='commandes'&&no?' <span class="badge" aria-label="'+no+' en attente">'+no+'</span>':'';
+  n.innerHTML=VIEWS.map(([k,l])=>'<a href="#'+k+'"'+(k===v?' aria-current="page"':'')+'>'+l+badge(k)+'</a>').join('')+'<button class="btn ghost sm" type="button" id="lockBtn">Verrouiller</button>';
   $('lockBtn').onclick=()=>{lock(false);toast('Espace barman verrouillé')};
 }
 function askPin(){
@@ -295,22 +453,24 @@ function askPin(){
         if(r.status===401){m.querySelector('#pin-err').textContent='Code incorrect.';inp.value='';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.focus();ok.disabled=false;return}
         if(!r.ok)throw 0;
         applyState((await r.json()).state);S.pin=p;try{sessionStorage.setItem('bar-pin',p)}catch(e){}
-        closeModal();location.hash='barman';render();
+        closeModal();audio();location.hash=partyOn()?'commandes':'barman';render();
       }catch(e){m.querySelector('#pin-err').textContent='Connexion impossible, réessaie.';ok.disabled=false}
     };
     ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};m.querySelector('#pin-x').onclick=closeModal;
   });
 }
 function render(){
-  renderNav();const a=$('app');
+  const night=view()==='carte';document.body.classList.toggle('night',night);$('theme-color').content=night?'#12100E':'#FAF8F3';
+  renderNav();renderTray();const a=$('app');
   if(S.dead){a.innerHTML='<div class="empty">'+esc(S.dead)+'</div>';return}
   if(!S.menu&&!unlocked()){a.innerHTML='<p class="muted">Chargement de la carte…</p>';return}
   const v=view();
-  ({carte:vCarte,barman:vBarman,stock:vStock,courses:vCourses,edition:vEdition})[v](a);
-  animateIn(v);
+  ({carte:vCarte,commandes:vCommandes,barman:vBarman,stock:vStock,courses:vCourses,stats:vStats,edition:vEdition})[v](a);
+  animateIn(v);S.fresh.clear();
+  document.documentElement.style.setProperty('--topH',document.querySelector('.top').offsetHeight+'px');
 }
 let lastV=null,animT=null;
-function animateIn(v){if(v===lastV)return;lastV=v;const a=$('app');a.classList.remove('anim');void a.offsetWidth;a.querySelectorAll('.hero,.toolbar,.fam,.mi,.card,.li,.tbl-wrap,.empty').forEach((e,k)=>e.style.setProperty('--i',Math.min(k,24)));a.classList.add('anim');clearTimeout(animT);animT=setTimeout(()=>a.classList.remove('anim'),1600)}
+function animateIn(v){if(v===lastV)return;lastV=v;const a=$('app');a.classList.remove('anim');void a.offsetWidth;a.querySelectorAll('.hero,.c-hero,.toolbar,.fam,.mi,.ck,.ord,.card,.li,.tbl-wrap,.empty,.tile,.bars').forEach((e,k)=>e.style.setProperty('--i',Math.min(k,24)));a.classList.add('anim');clearTimeout(animT);animT=setTimeout(()=>a.classList.remove('anim'),1600)}
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 function refresh(){
   if(modalOpen()){renderNav();const v=view();if(v!=='barman'&&v!=='edition')return}
@@ -319,17 +479,98 @@ function refresh(){
 }
 
 /* ---------- 6a. Vue Carte (publique) : utilise S.menu venu de /api/menu ---------- */
+// Thème "nuit" (body.night). Chaque cocktail a sa couleur et son verre. En mode soirée (menu.party),
+// un bouton "Commander" envoie la commande au barman (orderCocktail) ; le bandeau #tray suit son statut.
+const curMenu=()=>unlocked()?publicMenu(st()):(S.menu||{cocktails:[]});
 function vCarte(a){
-  const menu=unlocked()?publicMenu(st()):S.menu;
+  const menu=curMenu(),party=!!menu.party;
   const cs=(menu.cocktails||[]).slice().sort(byOrder);
-  let h='<div class="hero"><h1>La carte</h1><p class="muted">Cocktails &amp; mocktails maison</p></div>';
+  let h='<div class="c-hero"><div class="kick">Carte des cocktails</div><h1>Ce soir au bar</h1><p>Cocktails &amp; mocktails préparés à la minute</p><div class="orn">'+STAR+'</div>';
+  if(party)h+='<div class="party-banner"><strong>La soirée est ouverte</strong>Choisis ton cocktail et appuie sur « Commander » : le barman reçoit ta commande.</div>';
+  h+='</div>';
   if(!cs.length){a.innerHTML=h+'<div class="empty">La carte est vide pour le moment.</div>';return}
-  const item=c=>{const off=!c.available;const ings=c.ingredients.map(i=>esc(i.name)+(i.optional?' (facultatif)':'')).join(', ');return '<div class="mi'+(off?' off':'')+'"><h3>'+esc(c.name)+(isCrea(c)?' '+creaBadge(c):'')+(off?' <span class="pill out">Indisponible</span>':'')+'</h3><p>'+ings+'</p></div>'};
-  for(const f of FAM){const list=cs.filter(c=>!isCrea(c)&&c.family===f);if(!list.length)continue;h+='<div class="fam"><h2>'+esc(f)+'</h2></div><div class="menu-grid">'+list.map(item).join('')+'</div>'}
+  const item=c=>{const off=!c.available;const ings=c.ingredients.map(i=>esc(i.name)+(i.optional?' <span style="opacity:.7">(facultatif)</span>':'')).join(' · ');
+    return '<article class="ck'+(off?' off':'')+'" style="--c:'+colorOf(c)+'">'+glassBox(c)+'<div><h3>'+esc(c.name)+'</h3><p>'+ings+'</p>'+(isCrea(c)?'<div style="margin-top:7px">'+creaBadge(c)+'</div>':'')+'</div>'+
+      (off?'<div class="act"><span class="tag">Épuisé ce soir</span></div>':party?'<div class="act"><button class="btn primary order-btn" type="button" data-order="'+esc(c.id)+'">Commander</button></div>':'')+'</article>'};
+  const secs=[];
+  for(const f of FAM){const list=cs.filter(c=>!isCrea(c)&&c.family===f);if(list.length)secs.push({t:f,list})}
   const creas=cs.filter(isCrea).sort((x,y)=>FAM.indexOf(x.family)-FAM.indexOf(y.family)||byOrder(x,y));
-  if(creas.length)h+='<div class="fam crea-h" style="margin-top:48px"><h2>'+STAR.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'Créations maison</h2></div><p class="note" style="margin:-6px 0 14px">Les cocktails inventés par l\'équipe.</p><div class="menu-grid">'+creas.map(item).join('')+'</div>';
-  h+='<p class="note" style="margin-top:40px">À consommer avec modération.</p>';
+  if(creas.length)secs.push({t:'Créations maison',list:creas,crea:true});
+  if(secs.length>1)h+='<div class="famnav" role="navigation" aria-label="Aller à une famille">'+secs.map((x,k)=>'<button type="button" data-sec="'+k+'">'+esc(x.t)+'</button>').join('')+'</div>';
+  secs.forEach((x,k)=>{h+='<div class="fam'+(x.crea?' crea-h':'')+'" id="sec-'+k+'"><h2>'+(x.crea?STAR.replace('aria-hidden','style="width:18px;height:18px;color:var(--accent)" aria-hidden'):'')+esc(x.t)+'</h2></div>'+(x.crea?'<p class="note fam-note">Les cocktails inventés par l\'équipe.</p>':'')+'<div class="ck-list">'+x.list.map(item).join('')+'</div>'});
+  h+='<p class="foot">À consommer avec modération</p>';
   a.innerHTML=h;
+  a.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const e=$('sec-'+b.dataset.sec);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})});
+  a.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>orderCocktail(b.dataset.order));
+}
+const ORDER_ERR={closed:"La soirée n'est pas ouverte pour le moment.",unavailable:"Ce cocktail n'est plus disponible.",not_found:"Ce cocktail n'est plus à la carte.",guest:'Indique ton prénom.',too_many:'Tu as déjà 3 commandes en attente : patience !',full:'Le barman est débordé, réessaie dans un instant.'};
+function orderCocktail(id){
+  const c=(curMenu().cocktails||[]).find(x=>x.id===id);if(!c)return;
+  let g='';try{g=localStorage.getItem('bar-guest')||''}catch(e){}
+  openModal('<div class="big-gl">'+glassBox(c)+'</div><h2 id="dlg-title" class="serif" style="text-align:center;font-size:30px">'+esc(c.name)+'</h2><p class="note" style="text-align:center;margin:-8px 0 0">'+c.ingredients.map(i=>esc(i.name)).join(' · ')+'</p>'+
+    '<div class="field"><label for="o-g">Ton prénom</label><input id="o-g" autocomplete="given-name" maxlength="30" value="'+esc(g)+'"></div>'+
+    '<div class="field"><label for="o-n">Une précision ? (facultatif)</label><input id="o-n" maxlength="120" placeholder="Sans glace, moins sucré…"></div>'+
+    '<p class="note" id="o-err" role="alert" style="color:var(--bad);margin:0"></p><div class="dlg-actions"><button class="btn ghost" type="button" id="o-x">Annuler</button><button class="btn primary" type="button" id="o-ok">Envoyer au barman</button></div>',m=>{
+    const gi=m.querySelector('#o-g'),ok=m.querySelector('#o-ok'),err=t=>{m.querySelector('#o-err').textContent=t;ok.disabled=false};
+    if(g)setTimeout(()=>m.querySelector('#o-n').focus(),0);
+    m.querySelector('#o-x').onclick=closeModal;
+    const go=async()=>{
+      const guest=gi.value.trim();if(!guest){gi.classList.remove('shake');void gi.offsetWidth;gi.classList.add('shake');gi.focus();return err(ORDER_ERR.guest)}
+      ok.disabled=true;try{localStorage.setItem('bar-guest',guest)}catch(e){}
+      try{
+        const r=await fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'add',cocktail:id,guest,note:m.querySelector('#o-n').value.trim()})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok)return err(ORDER_ERR[j.error]||'Envoi impossible, réessaie.');
+        MY.list.push({id:j.order.id,n:j.order.n,st:'new',at:Date.now()});saveMy();
+        closeModal();toast('Commande envoyée au barman !');renderTray();schedule(6000);
+      }catch(e){err('Connexion impossible, réessaie.')}
+    };
+    ok.onclick=go;m.querySelector('#o-n').onkeydown=e=>{if(e.key==='Enter')go()};
+  });
+}
+// Bandeau "Mes commandes" : commandes en attente + celles traitées depuis moins de 20 min.
+function renderTray(){
+  const t=$('tray'),show=view()==='carte'&&!unlocked();
+  const list=show?MY.list.filter(o=>o.st==='new'||Date.now()-(o.t||o.at)<20*60e3):[];
+  document.body.classList.toggle('has-tray',list.length>0);
+  if(!list.length){t.classList.remove('show');t.innerHTML='';return}
+  const stTxt=o=>o.st==='new'?'<span class="t-s"><span class="dot"></span>En préparation</span>':o.st==='done'?'<span class="t-s ready">Prêt !</span>':'<span class="t-s">Annulée</span>';
+  t.innerHTML='<p class="t-h">Mes commandes</p>'+list.slice(-4).map(o=>'<div class="t-r"><strong>'+esc(o.n)+'</strong>'+stTxt(o)+(o.st==='new'?'<button class="t-x" type="button" data-cancel="'+esc(o.id)+'" aria-label="Annuler '+esc(o.n)+'">Annuler</button>':'')+'</div>').join('');
+  t.classList.add('show');
+  t.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{const r=await fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'cancel',id:b.dataset.cancel})});const j=await r.json();
+      const m=MY.list.find(x=>x.id===b.dataset.cancel);if(m&&j.order){m.st=j.order.st;m.mine=true;m.t=Date.now();saveMy()}
+      toast(j.order&&j.order.st==='cancelled'?'Commande annulée':'Trop tard, elle est déjà servie !');renderTray();
+    }catch(e){b.disabled=false;toast('Annulation impossible, réessaie.')}
+  });
+}
+
+/* ---------- 6a bis. Vue Commandes (barman) : mode soirée ---------- */
+// Ouvrir la soirée affiche "Commander" sur la carte. Les commandes arrivent ici (sonnerie + vibration,
+// cf. applyState). "Servir" lance le service normal (askChoices, stock) et marque la commande servie.
+let wake=null;
+function vCommandes(a){
+  const p=S.settings.party||{},on=!!p.on;
+  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Commandes</h1></div>';
+  h+=on?'<div class="party-box on"><div class="grow"><strong>Soirée ouverte</strong> <span class="muted">depuis '+hm(p.start)+'</span><div class="note">Garde cette page ouverte : une sonnerie et une vibration t\'avertissent à chaque commande.</div></div><button class="btn" type="button" id="pOff">Fermer la soirée</button></div>'
+    :'<div class="party-box"><div class="grow"><strong>Mode soirée fermé</strong><div class="note">Ouvre la soirée : un bouton « Commander » apparaît sur la carte des invités et leurs commandes arrivent ici.</div></div><button class="btn primary" type="button" id="pOn">Ouvrir la soirée</button></div>';
+  const pend=pending();
+  h+='<h2 class="section-t">En attente'+(pend.length?' ('+pend.length+')':'')+'</h2>';
+  h+=pend.length?'<div class="list">'+pend.map(o=>{
+    const c=S.cocks[o.c],ms=c?miss(c):['cocktail supprimé'];
+    return '<article class="ord'+(S.fresh.has(o.id)?' fresh':'')+'" style="--c:'+colorOf(c||{id:o.c})+'">'+glassBox(c||{id:o.c,family:''})+'<div><h3>'+esc(o.n)+'</h3><div><span class="who">pour '+esc(o.g)+'</span> <span class="muted">· '+ago(o.at)+'</span></div>'+(o.note?'<div class="note">« '+esc(o.note)+' »</div>':'')+(ms.length?'<div class="warn" style="margin-top:6px">Manque : '+esc(ms.join(', '))+'</div>':'')+'</div><div class="acts"><button class="btn primary" type="button" data-oserve="'+esc(o.id)+'">Servir</button><button class="btn" type="button" data-orefuse="'+esc(o.id)+'">Refuser</button></div></article>'}).join('')+'</div>'
+    :'<div class="empty">'+(on?'Aucune commande pour l\'instant.':'Aucune commande : la soirée est fermée.')+'</div>';
+  const old=S.orders.filter(o=>o.st!=='new').sort((x,y)=>(y.done||0)-(x.done||0)).slice(0,10);
+  if(old.length)h+='<h2 class="section-t">Dernières traitées</h2><div class="list">'+old.map(o=>'<div class="li"><span class="pill '+(o.st==='done'?'ok':'none')+'">'+(o.st==='done'?'Servie':o.byGuest?'Annulée':'Refusée')+'</span><div class="grow"><strong>'+esc(o.n)+'</strong> <span class="muted">pour '+esc(o.g)+' · '+hm(o.done||o.at)+'</span></div>'+(o.st==='cancelled'&&on?'<button class="btn sm" type="button" data-oreopen="'+esc(o.id)+'">Remettre en attente</button>':'')+'</div>').join('')+'</div>';
+  a.innerHTML=h;
+  const pOn=$('pOn');if(pOn)pOn.onclick=()=>act('party',{on:true},'Soirée ouverte : les invités peuvent commander');
+  const pOff=$('pOff');if(pOff)pOff.onclick=async()=>{if(await confirmBox('Fermer la soirée ?','Le bouton « Commander » disparaît de la carte et les commandes en attente sont refusées. Les stats de la soirée restent dans l\'onglet Stats.','Fermer la soirée'))act('party',{on:false},'Soirée fermée')};
+  a.querySelectorAll('[data-oserve]').forEach(b=>b.onclick=()=>{const o=S.orders.find(x=>x.id===b.dataset.oserve);if(!o)return;if(S.cocks[o.c])serve(o.c,false,null,o.id);else act('order',{id:o.id,status:'cancelled'},'Commande retirée')});
+  a.querySelectorAll('[data-orefuse]').forEach(b=>b.onclick=async()=>{const id=b.dataset.orefuse;if(await act('order',{id,status:'cancelled'}))toast('Commande refusée',()=>act('order',{id,status:'new'},'Commande remise en attente'))});
+  a.querySelectorAll('[data-oreopen]').forEach(b=>b.onclick=()=>act('order',{id:b.dataset.oreopen,status:'new'},'Commande remise en attente'));
+  // Garde l'écran allumé pendant la soirée (si le téléphone le permet).
+  if(on&&!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null})}).catch(()=>{});
 }
 
 /* ---------- 6b. Vue Barman : recettes + bouton Servir ---------- */
@@ -373,18 +614,20 @@ function askChoices(c){
 }
 // serve : envoie l'action 'serve'. Si des ingrédients manquent, le serveur répond needConfirm
 // et on redemande avec force=true. Le toast "Annuler" renvoie 'unserve' avec les quantités déduites.
-async function serve(id,force,choices){
+// orderId (facultatif) : commande d'invité servie (onglet Commandes) ; l'annulation la remet en attente.
+async function serve(id,force,choices,orderId){
   if(S.busy)return;const c=S.cocks[id];if(!c)return;
   if(!choices){choices=await askChoices(c);if(!choices)return}
   S.busy=true;
   try{
-    const j=await admin('serve',{id,force,choices});
+    const j=await admin('serve',{id,force,choices,orderId});
     S.busy=false;
-    if(j.needConfirm){if(await confirmBox('Il manque des ingrédients','Manque : '+j.missing.join(', ')+'. Servir quand même ? Le stock descendra à zéro pour ces ingrédients.','Servir quand même'))return serve(id,true,choices);return}
+    if(j.needConfirm){if(await confirmBox('Il manque des ingrédients','Manque : '+j.missing.join(', ')+'. Servir quand même ? Le stock descendra à zéro pour ces ingrédients.','Servir quand même'))return serve(id,true,choices,orderId);return}
     refresh();
     setTimeout(()=>{const b=document.querySelector('[data-serve="'+id+'"]');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}},60);
     const deltas=j.deltas||{};
-    toast(c.name+' servi',()=>act('unserve',{id,deltas},'Service annulé'));
+    const o=orderId&&S.orders.find(x=>x.id===orderId);
+    toast(c.name+' servi'+(o?' à '+o.g:''),()=>act('unserve',{id,deltas,logId:j.logId,orderId},'Service annulé'));
   }catch(e){S.busy=false;if(e.code!=='pin')toast("Le service n'a pas été enregistré, réessaie.")}
 }
 
@@ -468,6 +711,50 @@ function vCourses(a){
   const cp=$('copy');if(cp)cp.onclick=()=>{const txt='Courses bar :\n'+buy.map(i=>'- '+i.name+(i.note?' ('+i.note+')':'')).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('Liste copiée'),()=>toast('Copie refusée par le navigateur'))};
 }
 
+/* ---------- 6d bis. Vue Stats : cocktails les plus servis, consommation d'une soirée ---------- */
+// Source : S.log (journal des services, 1 ligne par cocktail servi avec les quantités déduites)
+// et, pour « Depuis toujours », le compteur served de chaque cocktail (il existait avant le journal).
+function periods(){
+  const out=[],p=S.settings.party||{};
+  if(p.on)out.push({k:'now',l:'Soirée en cours',from:p.start,to:Infinity});
+  S.parties.slice().reverse().slice(0,10).forEach(x=>out.push({k:'p'+x.start,l:new Date(x.start).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' · '+hm(x.start),from:x.start,to:x.end}));
+  out.push({k:'all',l:'Depuis toujours',from:0,to:Infinity,all:true});
+  return out;
+}
+function vStats(a){
+  const ps=periods(),cur=ps.find(p=>p.k===S.statP)||ps[0];
+  const logs=S.log.filter(e=>e.at>=cur.from&&e.at<=cur.to);
+  const counts={};
+  if(cur.all){for(const c of cocksList())if(c.served)counts[c.id]={n:c.name,v:c.served}}
+  else for(const e of logs){counts[e.c]=counts[e.c]||{n:(S.cocks[e.c]||{}).name||e.n,v:0};counts[e.c].v++}
+  const top=Object.values(counts).sort((x,y)=>y.v-x.v||x.n.localeCompare(y.n,'fr'));
+  const total=top.reduce((s,x)=>s+x.v,0);
+  const cons={};for(const e of logs)for(const[k,v] of Object.entries(e.d||{}))cons[k]=(cons[k]||0)+v;
+  let alc=0;for(const[k,v] of Object.entries(cons)){const i=S.ings[k];if(i&&i.unit==='cl'&&(i.cat==='Alcool'||i.cat==='Liqueur'))alc+=v}
+  const guests={};for(const e of logs)if(e.g){const k=e.g.trim();(guests[k]=guests[k]||[]).push(e.n)}
+  const gl=Object.entries(guests).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0],'fr'));
+  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Stats</h1></div>';
+  h+='<div class="chips" role="group" aria-label="Période">'+ps.map(p=>'<button type="button" data-p="'+esc(p.k)+'" aria-pressed="'+(p===cur)+'">'+esc(p.l)+'</button>').join('')+'</div>';
+  if(!total){a.innerHTML=h+'<div class="empty">'+(cur.all?'Aucun cocktail servi pour le moment.':'Aucun cocktail servi sur cette période.')+'<br>Chaque « Servir » (onglet Barman ou Commandes) est compté ici.</div>';bindStats(a);return}
+  const tile=(v,l,small)=>'<div class="tile"><div class="v'+(small?' small':'')+'">'+v+'</div><div class="l">'+l+'</div></div>';
+  h+='<div class="tiles">'+tile(total,'cocktail'+(total>1?'s':'')+' servi'+(total>1?'s':''))+(gl.length?tile(gl.length,'invité'+(gl.length>1?'s':'')+' servi'+(gl.length>1?'s':'')):'')+(alc?tile(alc>=100?fmt(alc/100)+' L':fmt(alc)+' cl','d\'alcool et liqueurs'):'')+tile(esc(top[0].n),'le plus servi ('+top[0].v+')',true)+'</div>';
+  const mx=top[0].v;
+  h+='<h2 class="section-t">Les plus servis</h2><div class="bars">'+top.slice(0,12).map(x=>'<div class="bar" title="'+esc(x.n)+' : '+x.v+' servi'+(x.v>1?'s':'')+'"><span class="n">'+esc(x.n)+'</span><span><span class="f" style="display:block;width:'+Math.max(2,x.v/mx*100)+'%"></span></span><span class="v">'+x.v+'</span></div>').join('')+'</div>';
+  if(top.length>12)h+='<p class="note">+ '+(top.length-12)+' autres cocktails.</p>';
+  const ci=Object.entries(cons).filter(([k])=>S.ings[k]).map(([k,v])=>({...S.ings[k],used:v})).sort((x,y)=>CATS.indexOf(x.cat)-CATS.indexOf(y.cat)||y.used-x.used);
+  if(ci.length){
+    h+='<h2 class="section-t">Ce qui a été consommé</h2><div class="tbl-wrap"><table><thead><tr><th>Ingrédient</th><th>Utilisé</th><th>≈ Bouteilles</th></tr></thead><tbody>';
+    let cat=null;
+    for(const i of ci){if(i.cat!==cat){cat=i.cat;h+='<tr><td class="cat" colspan="3">'+esc(cat||'Autre')+'</td></tr>'}
+      h+='<tr><td>'+esc(i.name)+'</td><td class="qty">'+fmt(i.used)+' '+esc(unitTxt(i.used,i.unit))+'</td><td class="qty muted">'+(i.bottle&&i.unit!=='pièce'?fmt(i.used/i.bottle):'')+'</td></tr>'}
+    h+='</tbody></table></div>';
+  }
+  if(cur.all)h+='<p class="note">« Depuis toujours » : le classement compte tous les services. Le détail de la consommation et des invités ne commence qu\'avec le mode soirée (déc. 2026).</p>';
+  if(gl.length)h+='<h2 class="section-t">Par invité</h2><div class="list">'+gl.map(([g,l])=>'<div class="li"><div class="grow"><strong>'+esc(g)+'</strong> <span class="muted">— '+l.length+' cocktail'+(l.length>1?'s':'')+'</span><div class="note">'+esc(l.join(', '))+'</div></div></div>').join('')+'</div>';
+  a.innerHTML=h;bindStats(a);
+}
+function bindStats(a){a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.statP=b.dataset.p;render()})}
+
 /* ---------- 6e. Vue Édition : créer / modifier les cocktails ---------- */
 function vEdition(a){
   let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Édition</h1><button class="btn dark" type="button" id="newC">Nouveau cocktail</button></div><p class="note">Décoche « Sur la carte » pour cacher un cocktail aux clients sans le supprimer.</p>';
@@ -488,6 +775,8 @@ function editCock(id){
   '<div class="field"><span style="font-size:13px;font-weight:600;color:var(--sub)" id="k-l">Type de cocktail</span><div class="kind" role="radiogroup" aria-labelledby="k-l"><label><input type="radio" name="kind" value="classique"'+kindChecked('classique')+'> Classique</label><label><input type="radio" name="kind" value="creation"'+kindChecked('creation')+'> '+STAR.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+' Création maison</label></div></div>'+
   '<div class="field" id="c-cr-w"'+(c.kind==='creation'?'':' hidden')+'><label for="c-cr">Créé par</label><input id="c-cr" placeholder="Prénom du créateur" value="'+esc(c.creator||'')+'"></div>'+
   '<div class="grid2"><div class="field"><label for="c-n">Nom</label><input id="c-n" value="'+esc(c.name)+'"></div><div class="field"><label for="c-f">Alcool principal</label><select id="c-f">'+FAM.map(f=>'<option'+(f===c.family?' selected':'')+'>'+esc(f)+'</option>').join('')+'</select></div></div>'+
+  '<div class="grid2"><div class="field"><label for="c-g">Verre sur la carte</label><select id="c-g"><option value="">Automatique (selon l\'alcool)</option>'+Object.entries(GLASSES).map(([k,l])=>'<option value="'+k+'"'+(c.glass===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>'+
+  '<div class="field"><span style="font-size:13px;font-weight:600;color:var(--sub)" id="col-l">Couleur sur la carte</span><div class="swatches" role="radiogroup" aria-labelledby="col-l"><label class="auto" title="Automatique"><input type="radio" name="col" value=""'+(!c.color?' checked':'')+' aria-label="Automatique"></label>'+PAL.map(p=>'<label style="background:'+p+'"><input type="radio" name="col" value="'+p+'"'+(c.color===p?' checked':'')+' aria-label="Couleur '+p+'"></label>').join('')+'</div></div></div>'+
   '<div class="field"><span style="font-size:13px;font-weight:600;color:var(--sub)">Ingrédients</span><div id="c-rows" style="display:flex;flex-direction:column;gap:6px">'+rowsHtml()+'</div><div id="c-new"></div><button class="btn sm" type="button" id="c-add" style="align-self:flex-start;margin-top:6px">+ Ajouter une ligne</button>'+
   '<div class="hint"><strong>Dose</strong> : écris « 2 cl » pour qu\'elle soit déduite du stock (« Top », « 2 dash »… ne sont pas déduits).<br><strong>Facultatif</strong> : à cocher pour un ingrédient en plus, comme le Baileys de l\'expresso martini. Il s\'affiche « (facultatif) », ne rend pas le cocktail indisponible s\'il manque et n\'est pas déduit du stock.<br>Un ingrédient qui n\'existe pas encore ? Choisis « + Créer un nouvel ingrédient » dans la liste.</div></div>'+
   '<div class="field"><label for="c-m">Méthode (facultatif)</label><textarea id="c-m">'+esc(c.method||'')+'</textarea></div>'+
@@ -528,7 +817,7 @@ function editCock(id){
       if(!name){m.querySelector('#c-n').focus();return err('Donne un nom au cocktail.')}
       const items=c.items.filter(it=>it.ing).map(it=>{const o={ing:it.ing,dose:it.dose};if(it.label)o.label=it.label;if(it.optional)o.optional=true;return o});
       if(!items.length) return err('Ajoute au moins un ingrédient.');
-      const data={name,family:m.querySelector('#c-f').value,kind,creator:kind==='creation'?creator:'',items,method:m.querySelector('#c-m').value.trim(),onMenu:c.onMenu!==false,served:c.served||0,order:c.order??999};
+      const data={name,family:m.querySelector('#c-f').value,kind,creator:kind==='creation'?creator:'',items,method:m.querySelector('#c-m').value.trim(),onMenu:c.onMenu!==false,served:c.served||0,order:c.order??999,glass:m.querySelector('#c-g').value,color:(m.querySelector('input[name="col"]:checked')||{}).value||''};
       if(await act('setCock',{id:id||slug(name),data},kind==='creation'?name+' ajouté aux créations maison':'Cocktail enregistré'))closeModal();
     };
     const del=m.querySelector('#c-del');
@@ -543,9 +832,13 @@ async function boot(){
   try{await getMenu()}catch(e){S.dead='La carte ne répond pas pour le moment. Réessaie dans un instant.'}
   if(S.pin){try{await admin('load')}catch(e){}}
   render();
-  setInterval(poll,15000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});
+  schedule();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')schedule(0)});
 }
+// Rythme du rafraîchissement : 5 s pour le barman en soirée, 6 s pour un invité qui attend, sinon 15 s.
+function nextDelay(){if(unlocked()&&partyOn())return 5000;if(!unlocked()&&MY.list.some(o=>o.st==='new'))return 6000;return 15000}
+let pollT=null;
+function schedule(ms){clearTimeout(pollT);pollT=setTimeout(async()=>{await poll();schedule()},ms==null?nextDelay():ms)}
 let polling=false;
 async function poll(){
   if(polling||document.visibilityState!=='visible'||modalOpen()||S.busy)return;polling=true;

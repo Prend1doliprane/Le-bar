@@ -13,7 +13,8 @@
 // serveDeltas(st,c,choices) : {idIngrédient: quantité} à retirer quand on sert c.
 //                    choices = {indexLigne: idChoisi} venant de la fenêtre "Servir".
 //                    Ligne facultative : déduite SEULEMENT si choisie dans choices.
-// publicMenu(st)   : version publique de la carte (pas de stocks ni de doses).
+// publicMenu(st)   : version publique de la carte (pas de stocks ni de doses), + couleur/verre
+//                    de chaque cocktail et party=true si le mode soirée est ouvert.
 // Shared bar logic (also embedded in the client page)
 export function useOf(st,it,id){
   const ing=st.ingredients[id||it.ing]; if(!ing) return null;
@@ -61,8 +62,8 @@ export function publicMenu(st){
   const hide=!!(st.settings&&st.settings.hideOut);
   const list=Object.entries(st.cocktails||{}).map(([id,c])=>({...c,id}))
     .filter(c=>c.onMenu!==false)
-    .map(c=>({id:c.id,name:c.name,family:c.family,kind:c.kind==='creation'?'creation':'classique',creator:c.kind==='creation'?(c.creator||''):'',order:c.order??999,
+    .map(c=>({id:c.id,name:c.name,family:c.family,kind:c.kind==='creation'?'creation':'classique',creator:c.kind==='creation'?(c.creator||''):'',order:c.order??999,color:c.color||'',glass:c.glass||'',
       ingredients:(c.items||[]).map(it=>({name:nameOf(st,it),optional:!!it.optional})),available:missing(st,c).length===0}))
     .filter(c=>!hide||c.available);
-  return {cocktails:list,updatedAt:st.updatedAt||0};
+  return {cocktails:list,party:!!(st.settings&&st.settings.party&&st.settings.party.on),updatedAt:st.updatedAt||0};
 }
