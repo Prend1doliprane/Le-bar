@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF8F3">
+<title>Le Bar — la carte</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A8432A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16l-8 9z'/%3E%3Cpath d='M12 13v7M8 20h8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#FAF8F3;--card:#FFFFFF;--ink:#1C1A17;--sub:#5C564D;--line:#E4DED3;--accent:#A8432A;--accent-soft:#F6E6E0;--ok:#2F6B4F;--ok-soft:#E3F0E8;--warn:#8A5A00;--warn-soft:#FBF0D9;--bad:#A12A2A;--bad-soft:#F8E1E1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:960px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.01em}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;color:var(--sub);font-weight:500}
+nav a:hover{background:#EFEBE3;color:var(--ink)}
+nav a[aria-current="page"]{background:var(--ink);color:#fff}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;line-height:20px;text-align:center}
+main{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+.muted{color:var(--sub)}
+.hero{display:flex;flex-direction:column;gap:6px;margin-bottom:28px}
+.hero h1{font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.fam{margin:32px 0 14px;display:flex;align-items:center;gap:12px}
+.fam h2{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.fam::after{content:"";flex:1;height:1px;background:var(--accent);opacity:.4}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px 32px}
+.mi h3{font-size:18px;font-weight:700}
+.mi p{margin:2px 0 0;color:var(--sub);font-size:14px}
+.mi.off h3,.mi.off p{opacity:.45}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.low{background:var(--warn-soft);color:var(--warn)}
+.pill.out{background:var(--bad-soft);color:var(--bad)}
+.pill.none{background:#EFEBE3;color:var(--sub)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card h3{font-size:20px;font-weight:700}
+.chip{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.dose{width:76px;flex-shrink:0;font-weight:600;color:var(--accent)}
+.row .left{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+.row.miss .name{color:var(--bad);font-weight:600}
+.method{font-size:13px;color:var(--sub);font-style:italic;margin:0}
+.warn{font-size:13px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:6px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
+.btn:hover{border-color:#CFC7B8}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#8F3822}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
+.btn.danger{color:var(--bad)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.search{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:#fff}
+.tbl-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line);background:#F7F4EE}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.cat{background:#F7F4EE;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.qty{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.step{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.step .btn{min-width:40px}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+.li .grow{flex:1 1 180px}
+.li strong{font-weight:600}
+.section-t{font-size:22px;font-weight:700;margin:28px 0 12px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--sub)}
+#modal{position:fixed;inset:0;background:rgba(28,26,23,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:50}
+#modal.open{display:flex}
+.dlg{background:var(--bg);border-radius:16px;max-width:620px;width:100%;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg h2{font-size:24px;font-weight:700}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;font-weight:600;color:var(--sub)}
+.field input,.field select,.field textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+.field textarea{min-height:80px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.item-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:6px;align-items:center}
+.item-row input,.item-row select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff;width:100%}
+.item-row label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);white-space:nowrap}
+@media (max-width:560px){.item-row{grid-template-columns:1fr 1fr}.hero h1{font-size:36px}}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;z-index:60;max-width:calc(100% - 24px)}
+#toast.show{display:flex}
+#toast button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;font-weight:600}
+.note{font-size:13px;color:var(--sub)}
+/* créations */
+.crea{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px 2px 7px;vertical-align:middle;white-space:nowrap}
+.crea svg{width:13px;height:13px;flex-shrink:0}
+.fam.crea-h h2{display:flex;align-items:center;gap:8px}
+.kind{display:flex;gap:8px;flex-wrap:wrap}
+.kind label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:500}
+.kind label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.kind input{accent-color:var(--accent)}
+.newing{border:1px solid var(--accent);background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.hint{font-size:12px;color:var(--sub);background:#F1ECE3;border-radius:8px;padding:8px 10px}
+/* animations */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(168,67,42,.5)}100%{box-shadow:0 0 0 16px rgba(168,67,42,0)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.anim .hero,.anim .fam,.anim .mi,.anim .card,.anim .li,.anim .tbl-wrap,.anim .empty,.anim .toolbar{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+#modal.open{animation:fadeIn .18s ease both}
+#modal.open .dlg{animation:pop .25s cubic-bezier(.2,.7,.2,1) both}
+#toast.show{animation:toastIn .28s cubic-bezier(.2,.7,.2,1) both}
+.btn{transition:transform .12s ease,background-color .15s,border-color .15s,color .15s}
+.btn:active{transform:scale(.95)}
+nav a{transition:background-color .2s,color .2s}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(28,26,23,.09)}
+.mi h3{transition:color .2s}
+.mi:not(.off):hover h3{color:var(--accent)}
+.pulse{animation:pulse .7s ease-out}
+.shake{animation:shake .3s ease}
+.newing{animation:rise .25s ease both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="brand">Le Bar</div><nav id="nav" aria-label="Sections"></nav></div></header>
+<main id="app"><p class="muted">Chargement de la carte…</p></main>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title"></div>
+<div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-btn" type="button" hidden>Annuler</button></div>
+<script>
+(function(){
+// Shared bar logic (also embedded in the client page)
+function useOf(st,it,id){
+  const ing=st.ingredients[id||it.ing]; if(!ing) return null;
+  const d=String(it.dose||'').replace(',','.');
+  const m=d.match(/^\s*(\d+(?:\.\d+)?)\s*(cl)?(?![a-z])/i); if(!m) return null;
+  const n=parseFloat(m[1]);
+  if(ing.unit==='cl') return m[2]?n:null;
+  if(ing.unit==='pièce'){
+    if(m[2]) return ing.perUnit? n/ing.perUnit : null;
+    return /^\s*\d+(?:\.\d+)?\s*$/.test(d)? n : null;
+  }
+  return null;
+}
+function cands(st,it){const ing=st.ingredients[it.ing];return [it.ing,...((ing&&ing.subs)||[])].filter((x,k,a)=>st.ingredients[x]&&a.indexOf(x)===k)}
+function enough(st,it,id){const ing=st.ingredients[id];if(!ing)return false;if(ing.stock==null)return true;const u=useOf(st,it,id);return u!=null?ing.stock+1e-9>=u:ing.stock>0}
+function pick(st,it){return cands(st,it).find(id=>enough(st,it,id))||null}
+function nameOf(st,it){
+  const ing=st.ingredients[it.ing]; const base=it.label||(ing?ing.name:'?');
+  const alts=cands(st,it).slice(1).map(id=>st.ingredients[id].name);
+  return alts.length?base+' ou '+alts.join(' ou ').toLowerCase():base;
+}
+function missing(st,c){
+  const out=[];
+  for(const it of (c.items||[])){
+    if(it.optional) continue;
+    if(!st.ingredients[it.ing]){out.push(it.label||'ingrédient supprimé');continue;}
+    if(!pick(st,it)) out.push(nameOf(st,it));
+  }
+  return out;
+}
+function serveDeltas(st,c){
+  const deltas={};
+  for(const it of (c.items||[])){
+    if(it.optional) continue;
+    const id=pick(st,it)||it.ing;
+    const ing=st.ingredients[id]; if(!ing||ing.stock==null) continue;
+    const u=useOf(st,it,id); if(u==null) continue;
+    deltas[id]=(deltas[id]||0)+u;
+  }
+  return deltas;
+}
+function publicMenu(st){
+  const hide=!!(st.settings&&st.settings.hideOut);
+  const list=Object.entries(st.cocktails||{}).map(([id,c])=>({...c,id}))
+    .filter(c=>c.onMenu!==false)
+    .map(c=>({id:c.id,name:c.name,family:c.family,kind:c.kind==='creation'?'creation':'classique',creator:c.kind==='creation'?(c.creator||''):'',order:c.order??999,
+      ingredients:(c.items||[]).map(it=>({name:nameOf(st,it),optional:!!it.optional})),available:missing(st,c).length===0}))
+    .filter(c=>!hide||c.available);
+  return {cocktails:list,updatedAt:st.updatedAt||0};
+}
+
+const FAM=['Gin','Rhum','Vodka','Cachaça','Tequila','Whisky & co','Sans alcool'];
+const CATS=['Alcool','Liqueur','Sirop','Bitters','Frais','Soda'];
+const UNITS=['cl','pièce','g','trait'];
+const S={menu:null,ings:{},cocks:{},settings:{hideOut:false},pin:null,loaded:false,dead:null,q:'',busy:false};
+try{S.pin=sessionStorage.getItem('bar-pin')}catch(e){}
+const st=()=>({ingredients:S.ings,cocktails:S.cocks,settings:S.settings});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{if(n==null)return '';const r=Math.round(n*10)/10;return String(r).replace('.',',')};
+const byOrder=(a,b)=>(a.order??999)-(b.order??999)||String(a.name).localeCompare(String(b.name),'fr');
+const unlocked=()=>!!S.pin&&S.loaded;
+const miss=c=>missing(st(),c), nm=it=>nameOf(st(),it), pk=it=>pick(st(),it);
+function status(ing){if(!ing||ing.stock==null)return 'none';if(ing.stock<=0)return 'out';if(ing.alert!=null&&ing.stock<=ing.alert)return 'low';return 'ok'}
+const STAT={ok:'En stock',low:'Bas',out:'Rupture',none:'Non suivi'};
+const cocksList=()=>Object.values(S.cocks).sort(byOrder);
+const ingsList=()=>Object.values(S.ings).sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||byOrder(a,b));
+const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg>';
+const isCrea=c=>c.kind==='creation';
+const creaBadge=c=>'<span class="crea">'+STAR+(c.creator?'par '+esc(c.creator):'Création maison')+'</span>';
+
+/* ---------- API ---------- */
+async function getMenu(){const r=await fetch('/api/menu',{cache:'no-store'});if(!r.ok)throw new Error('menu');S.menu=await r.json();S.dead=null}
+function applyState(s){
+  S.ings={};for(const[k,v] of Object.entries(s.ingredients||{}))S.ings[k]={...v,id:k};
+  S.cocks={};for(const[k,v] of Object.entries(s.cocktails||{}))S.cocks[k]={...v,id:k};
+  S.settings=s.settings||{hideOut:false};S.loaded=true;
+}
+async function admin(action,payload){
+  const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json','x-pin':S.pin||''},body:JSON.stringify({action,...(payload||{})})});
+  if(r.status===401){lock(true);const e=new Error('pin');e.code='pin';throw e}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||'server');e.code='server';throw e}
+  applyState(j.state);return j;
+}
+let chain=Promise.resolve();
+function act(action,payload,okMsg){
+  const p=chain.then(async()=>{try{await admin(action,payload);if(okMsg)toast(okMsg);refresh();return true}catch(e){if(e.code!=='pin')toast("L'enregistrement a échoué, réessaie.");return false}});
+  chain=p.catch(()=>{});return p;
+}
+function lock(expired){
+  S.pin=null;S.loaded=false;try{sessionStorage.removeItem('bar-pin')}catch(e){}
+  if(location.hash&&location.hash!=='#carte')location.hash='carte';
+  getMenu().catch(()=>{}).then(render);
+  if(expired)toast('Code refusé, espace barman verrouillé');
+}
+
+/* ---------- toast & modal ---------- */
+let tT=null;
+function toast(msg,undo){$('toast-msg').textContent=msg;const b=$('toast-btn');b.hidden=!undo;b.onclick=undo?()=>{hideToast();undo()}:null;const t=$('toast');t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(tT);tT=setTimeout(hideToast,undo?7000:3500)}
+function hideToast(){$('toast').classList.remove('show')}
+let lastFocus=null;
+function openModal(html,mount){lastFocus=document.activeElement;const m=$('modal');m.innerHTML='<div class="dlg">'+html+'</div>';m.classList.add('open');m.onclick=e=>{if(e.target===m)closeModal()};m.onkeydown=e=>{if(e.key==='Escape')closeModal()};if(mount)mount(m);const f=m.querySelector('input,select,textarea,button');if(f)f.focus()}
+function closeModal(){const m=$('modal');m.classList.remove('open');m.innerHTML='';if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+const modalOpen=()=>$('modal').classList.contains('open');
+function confirmBox(title,text,okLabel,danger){return new Promise(res=>{openModal('<h2 id="dlg-title">'+esc(title)+'</h2><p>'+esc(text)+'</p><div class="dlg-actions"><button class="btn ghost" type="button" data-a="no">Annuler</button><button class="btn '+(danger?'danger':'primary')+'" type="button" data-a="ok">'+esc(okLabel)+'</button></div>',m=>{m.querySelector('[data-a="no"]').onclick=()=>{closeModal();res(false)};m.querySelector('[data-a="ok"]').onclick=()=>{closeModal();res(true)}})})}
+
+/* ---------- routing ---------- */
+const VIEWS=[['carte','Carte'],['barman','Barman'],['stock','Stock'],['courses','Courses'],['edition','Édition']];
+function view(){const h=location.hash.slice(1);const ok=VIEWS.some(v=>v[0]===h);if(!ok||(!unlocked()&&h!=='carte'))return 'carte';return h}
+function renderNav(){
+  const v=view(),n=$('nav');
+  if(!unlocked()){n.innerHTML='<button class="btn ghost sm" type="button" id="lockBtn">Espace barman</button>';$('lockBtn').onclick=askPin;return}
+  const nb=ingsList().filter(i=>['low','out'].includes(status(i))).length;
+  n.innerHTML=VIEWS.map(([k,l])=>'<a href="#'+k+'"'+(k===v?' aria-current="page"':'')+'>'+l+(k==='courses'&&nb?' <span class="badge" aria-label="'+nb+' à acheter">'+nb+'</span>':'')+'</a>').join('')+'<button class="btn ghost sm" type="button" id="lockBtn">Verrouiller</button>';
+  $('lockBtn').onclick=()=>{lock(false);toast('Espace barman verrouillé')};
+}
+function askPin(){
+  openModal('<h2 id="dlg-title">Espace barman</h2><div class="field"><label for="pin">Code PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="font-size:24px;letter-spacing:.4em;text-align:center"></div><p class="note" id="pin-err" role="alert" style="color:var(--bad)"></p><div class="dlg-actions"><button class="btn ghost" type="button" id="pin-x">Annuler</button><button class="btn primary" type="button" id="pin-ok">Entrer</button></div>',m=>{
+    const inp=m.querySelector('#pin'),ok=m.querySelector('#pin-ok');
+    const go=async()=>{
+      const p=inp.value.trim();if(!p)return;ok.disabled=true;
+      try{
+        const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json','x-pin':p},body:'{"action":"load"}'});
+        if(r.status===401){m.querySelector('#pin-err').textContent='Code incorrect.';inp.value='';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.focus();ok.disabled=false;return}
+        if(!r.ok)throw 0;
+        applyState((await r.json()).state);S.pin=p;try{sessionStorage.setItem('bar-pin',p)}catch(e){}
+        closeModal();location.hash='barman';render();
+      }catch(e){m.querySelector('#pin-err').textContent='Connexion impossible, réessaie.';ok.disabled=false}
+    };
+    ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};m.querySelector('#pin-x').onclick=closeModal;
+  });
+}
+function render(){
+  renderNav();const a=$('app');
+  if(S.dead){a.innerHTML='<div class="empty">'+esc(S.dead)+'</div>';return}
+  if(!S.menu&&!unlocked()){a.innerHTML='<p class="muted">Chargement de la carte…</p>';return}
+  const v=view();
+  ({carte:vCarte,barman:vBarman,stock:vStock,courses:vCourses,edition:vEdition})[v](a);
+  animateIn(v);
+}
+let lastV=null,animT=null;
+function animateIn(v){if(v===lastV)return;lastV=v;const a=$('app');a.classList.remove('anim');void a.offsetWidth;a.querySelectorAll('.hero,.toolbar,.fam,.mi,.card,.li,.tbl-wrap,.empty').forEach((e,k)=>e.style.setProperty('--i',Math.min(k,24)));a.classList.add('anim');clearTimeout(animT);animT=setTimeout(()=>a.classList.remove('anim'),1600)}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+function refresh(){
+  if(modalOpen()){renderNav();const v=view();if(v!=='barman'&&v!=='edition')return}
+  if(view()==='barman'&&$('blist')){renderNav();bList();return}
+  render();
+}
+
+/* ---------- Carte ---------- */
+function vCarte(a){
+  const menu=unlocked()?publicMenu(st()):S.menu;
+  const cs=(menu.cocktails||[]).slice().sort(byOrder);
+  let h='<div class="hero"><h1>La carte</h1><p class="muted">Cocktails &amp; mocktails maison</p></div>';
+  if(!cs.length){a.innerHTML=h+'<div class="empty">La carte est vide pour le moment.</div>';return}
+  const item=c=>{const off=!c.available;const ings=c.ingredients.map(i=>esc(i.name)+(i.optional?' (facultatif)':'')).join(', ');return '<div class="mi'+(off?' off':'')+'"><h3>'+esc(c.name)+(isCrea(c)?' '+creaBadge(c):'')+(off?' <span class="pill out">Indisponible</span>':'')+'</h3><p>'+ings+'</p></div>'};
+  for(const f of FAM){const list=cs.filter(c=>!isCrea(c)&&c.family===f);if(!list.length)continue;h+='<div class="fam"><h2>'+esc(f)+'</h2></div><div class="menu-grid">'+list.map(item).join('')+'</div>'}
+  const creas=cs.filter(isCrea).sort((x,y)=>FAM.indexOf(x.family)-FAM.indexOf(y.family)||byOrder(x,y));
+  if(creas.length)h+='<div class="fam crea-h" style="margin-top:48px"><h2>'+STAR.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+'Créations maison</h2></div><p class="note" style="margin:-6px 0 14px">Les cocktails inventés par l\'équipe.</p><div class="menu-grid">'+creas.map(item).join('')+'</div>';
+  h+='<p class="note" style="margin-top:40px">À consommer avec modération.</p>';
+  a.innerHTML=h;
+}
+
+/* ---------- Barman ---------- */
+function vBarman(a){a.innerHTML='<div class="toolbar"><label class="sr" for="q">Chercher un cocktail</label><input id="q" class="search" type="search" placeholder="Chercher un cocktail ou un ingrédient" value="'+esc(S.q)+'"></div><div id="blist"></div>';$('q').oninput=e=>{S.q=e.target.value;bList()};bList()}
+function bList(){
+  const q=S.q.trim().toLowerCase(),el=$('blist');if(!el)return;
+  const cs=cocksList().filter(c=>!q||c.name.toLowerCase().includes(q)||(c.items||[]).some(it=>nm(it).toLowerCase().includes(q)));
+  if(!cs.length){el.innerHTML='<div class="empty">Aucun cocktail trouvé.</div>';return}
+  let h='<div class="cards">';
+  for(const c of cs.sort((x,y)=>FAM.indexOf(x.family)-FAM.indexOf(y.family)||byOrder(x,y))){
+    const ms=miss(c);
+    h+='<article class="card"><div class="card-h"><h3>'+esc(c.name)+'</h3><span class="chip">'+esc(c.family)+'</span></div>'+(isCrea(c)?'<div>'+creaBadge(c)+'</div>':'');
+    if(ms.length)h+='<div class="warn">Manque : '+esc(ms.join(', '))+'</div>';
+    h+='<div class="rows">';
+    for(const it of (c.items||[])){
+      const pid=pk(it),ing=S.ings[pid||it.ing],short=!it.optional&&S.ings[it.ing]&&!pid;
+      const left=ing&&ing.stock!=null?(pid&&pid!==it.ing?esc(ing.name)+' : ':'')+'reste '+fmt(ing.stock)+' '+esc(ing.unit):'';
+      h+='<div class="row'+(short?' miss':'')+'"><span class="dose">'+esc(it.dose||'')+'</span><span class="name">'+esc(nm(it))+(it.optional?' <span class="muted">(facultatif)</span>':'')+'</span><span class="left">'+left+'</span></div>';
+    }
+    h+='</div>'+(c.method?'<p class="method">'+esc(c.method)+'</p>':'');
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-top:auto"><button class="btn primary" type="button" data-serve="'+esc(c.id)+'">Servir</button><span class="note">'+(c.served?esc(c.served)+' servi'+(c.served>1?'s':''):'')+'</span></div></article>';
+  }
+  el.innerHTML=h+'</div>';
+  el.querySelectorAll('[data-serve]').forEach(b=>b.onclick=()=>serve(b.dataset.serve,false));
+}
+async function serve(id,force){
+  if(S.busy)return;const c=S.cocks[id];if(!c)return;S.busy=true;
+  try{
+    const j=await admin('serve',{id,force});
+    S.busy=false;
+    if(j.needConfirm){if(await confirmBox('Il manque des ingrédients','Manque : '+j.missing.join(', ')+'. Servir quand même ? Le stock descendra à zéro pour ces ingrédients.','Servir quand même'))return serve(id,true);return}
+    refresh();
+    setTimeout(()=>{const b=document.querySelector('[data-serve="'+id+'"]');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}},60);
+    const deltas=j.deltas||{};
+    toast(c.name+' servi',()=>act('unserve',{id,deltas},'Service annulé'));
+  }catch(e){S.busy=false;if(e.code!=='pin')toast("Le service n'a pas été enregistré, réessaie.")}
+}
+
+/* ---------- Stock ---------- */
+function vStock(a){
+  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Stock</h1><button class="btn dark" type="button" id="addIng">Ajouter un ingrédient</button></div>';
+  h+='<label class="switch"><input type="checkbox" id="hideOut"'+(S.settings.hideOut?' checked':'')+'> Masquer de la carte les cocktails indisponibles</label>';
+  h+='<p class="note">Laisse le stock vide (« Non suivi ») pour ce que tu ne veux pas compter. Les citrons et les œufs se comptent à la pièce : le jus est converti automatiquement.</p>';
+  const list=ingsList();
+  if(!list.length){a.innerHTML=h+'<div class="empty">Aucun ingrédient pour le moment.</div>';bindStock();return}
+  h+='<div class="tbl-wrap"><table><thead><tr><th>Ingrédient</th><th>Stock</th><th>État</th><th>Ajuster</th></tr></thead><tbody>';
+  let cat=null;
+  for(const i of list){
+    if(i.cat!==cat){cat=i.cat;h+='<tr><td class="cat" colspan="4">'+esc(cat||'Autre')+'</td></tr>'}
+    const s=status(i),step=i.unit==='cl'?5:1;
+    h+='<tr><td><button class="btn ghost sm" type="button" data-edit="'+esc(i.id)+'" style="padding:0;min-height:32px;color:var(--ink);font-weight:600">'+esc(i.name)+'</button></td><td class="qty">'+(i.stock==null?'<span class="muted">—</span>':fmt(i.stock)+' '+esc(i.unit))+'</td><td><span class="pill '+s+'">'+STAT[s]+'</span></td><td><div class="step">';
+    if(i.stock!=null)h+='<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="-'+step+'" aria-label="Retirer '+step+' '+esc(i.unit)+' de '+esc(i.name)+'">−'+step+'</button><button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+step+'" aria-label="Ajouter '+step+' '+esc(i.unit)+' à '+esc(i.name)+'">+'+step+'</button>';
+    if(i.bottle)h+='<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+i.bottle+'">+ '+(i.unit==='cl'?'bouteille':'lot')+'</button>';
+    if(i.stock==null)h+='<button class="btn sm" type="button" data-edit="'+esc(i.id)+'">Suivre</button>';
+    h+='</div></td></tr>';
+  }
+  a.innerHTML=h+'</tbody></table></div>';bindStock();
+}
+function bindStock(){
+  const a=$('app');
+  const ho=$('hideOut');if(ho)ho.onchange=e=>act('settings',{hideOut:e.target.checked});
+  const ad=$('addIng');if(ad)ad.onclick=()=>editIng(null);
+  a.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>act('adjust',{id:b.dataset.d,delta:parseFloat(b.dataset.v)}));
+  a.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editIng(b.dataset.edit));
+}
+function slug(s){return (s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'x')+'-'+Math.random().toString(36).slice(2,6)}
+function editIng(id){
+  const i=id?S.ings[id]:{name:'',cat:'Alcool',unit:'cl',stock:0,alert:null,bottle:70,perUnit:null,source:'Acheter',subs:[]};
+  const opt=(arr,v)=>arr.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+  openModal('<h2 id="dlg-title">'+(id?esc(i.name):'Nouvel ingrédient')+'</h2>'+
+  '<div class="field"><label for="f-n">Nom</label><input id="f-n" value="'+esc(i.name)+'"></div>'+
+  '<div class="grid2"><div class="field"><label for="f-c">Catégorie</label><select id="f-c">'+opt(CATS,i.cat)+'</select></div>'+
+  '<div class="field"><label for="f-u">Unité</label><select id="f-u">'+opt(UNITS,i.unit)+'</select></div>'+
+  '<div class="field"><label for="f-s">Stock (vide = non suivi)</label><input id="f-s" type="number" step="0.5" min="0" inputmode="decimal" value="'+(i.stock==null?'':esc(i.stock))+'"></div>'+
+  '<div class="field"><label for="f-a">Alerte à partir de</label><input id="f-a" type="number" step="0.5" min="0" inputmode="decimal" value="'+(i.alert==null?'':esc(i.alert))+'"></div>'+
+  '<div class="field"><label for="f-b">Taille d\'une bouteille / d\'un lot</label><input id="f-b" type="number" step="1" min="0" inputmode="decimal" value="'+(i.bottle==null?'':esc(i.bottle))+'"></div>'+
+  '<div class="field"><label for="f-p">cl de jus par pièce (citron, œuf)</label><input id="f-p" type="number" step="0.5" min="0" inputmode="decimal" value="'+(i.perUnit==null?'':esc(i.perUnit))+'"></div>'+
+  '<div class="field"><label for="f-o">Acheter ou maison</label><select id="f-o">'+opt(['Acheter','Maison','Acheter ou maison'],i.source)+'</select></div>'+
+  '<div class="field"><label for="f-r">Remplaçable par</label><select id="f-r"><option value="">— rien —</option>'+ingsList().filter(x=>x.id!==id).map(x=>'<option value="'+esc(x.id)+'"'+((i.subs||[])[0]===x.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div></div>'+
+  '<div class="field"><label for="f-t">Note (marque, recette maison…)</label><input id="f-t" value="'+esc(i.note||'')+'"></div>'+
+  '<div class="dlg-actions">'+(id?'<button class="btn danger" type="button" id="f-del" style="margin-right:auto">Supprimer</button>':'')+'<button class="btn ghost" type="button" id="f-x">Annuler</button><button class="btn primary" type="button" id="f-ok">Enregistrer</button></div>',m=>{
+    const nv=x=>{const v=m.querySelector(x).value.trim();return v===''?null:parseFloat(v.replace(',','.'))};
+    m.querySelector('#f-x').onclick=closeModal;
+    m.querySelector('#f-ok').onclick=async()=>{
+      const name=m.querySelector('#f-n').value.trim();if(!name){m.querySelector('#f-n').focus();return}
+      const r=m.querySelector('#f-r').value;
+      const data={name,cat:m.querySelector('#f-c').value,unit:m.querySelector('#f-u').value,stock:nv('#f-s'),alert:nv('#f-a'),bottle:nv('#f-b'),perUnit:nv('#f-p'),source:m.querySelector('#f-o').value,subs:r?[r]:[],note:m.querySelector('#f-t').value.trim(),order:i.order??999};
+      if(await act('setIng',{id:id||slug(name),data},'Ingrédient enregistré'))closeModal();
+    };
+    const del=m.querySelector('#f-del');
+    if(del)del.onclick=async()=>{
+      const used=cocksList().filter(c=>(c.items||[]).some(it=>it.ing===id)).map(c=>c.name);closeModal();
+      if(!(await confirmBox('Supprimer '+i.name+' ?',used.length?'Il est utilisé dans : '+used.join(', ')+'. Ces recettes afficheront « ingrédient supprimé ».':'Cette action est définitive.','Supprimer',true)))return;
+      act('delIng',{id},'Ingrédient supprimé');
+    };
+  });
+}
+
+/* ---------- Courses ---------- */
+function vCourses(a){
+  const need=ingsList().filter(i=>['low','out'].includes(status(i)));
+  const blocked=cocksList().filter(c=>c.onMenu!==false&&miss(c).length);
+  const buy=need.filter(i=>i.source!=='Maison'),make=need.filter(i=>i.source==='Maison');
+  const row=(i,verb)=>'<div class="li"><span class="pill '+status(i)+'">'+STAT[status(i)]+'</span><div class="grow"><strong>'+esc(i.name)+'</strong> <span class="muted">— reste '+fmt(i.stock)+' '+esc(i.unit)+'</span>'+(i.source==='Acheter ou maison'?' <span class="chip">ou maison</span>':'')+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+'</div>'+(i.bottle?'<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+i.bottle+'">'+verb+' (+'+fmt(i.bottle)+' '+esc(i.unit)+')</button>':'')+'</div>';
+  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Courses</h1></div>';
+  if(!need.length)h+='<div class="empty">Rien à racheter ni à préparer pour l\'instant. Les ingrédients apparaissent ici quand ils passent sous leur seuil d\'alerte.</div>';
+  else{
+    h+='<div class="toolbar" style="margin:8px 0 12px"><h2 class="section-t" style="margin:0;margin-right:auto">À acheter</h2>'+(buy.length?'<button class="btn dark sm" type="button" id="copy">Copier la liste</button>':'')+'</div>';
+    h+=buy.length?'<div class="list">'+buy.map(i=>row(i,"J'ai racheté")).join('')+'</div>':'<div class="empty">Rien à acheter.</div>';
+    h+='<h2 class="section-t">À préparer maison</h2>'+(make.length?'<div class="list">'+make.map(i=>row(i,"J'en ai refait")).join('')+'</div>':'<div class="empty">Rien à préparer.</div>');
+  }
+  if(blocked.length)h+='<h2 class="section-t">Cocktails indisponibles</h2><div class="list">'+blocked.map(c=>'<div class="li"><div class="grow"><strong>'+esc(c.name)+'</strong><div class="note">Manque : '+esc(miss(c).join(', '))+'</div></div></div>').join('')+'</div>';
+  a.innerHTML=h;
+  a.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>act('adjust',{id:b.dataset.d,delta:parseFloat(b.dataset.v)}));
+  const cp=$('copy');if(cp)cp.onclick=()=>{const txt='Courses bar :\n'+buy.map(i=>'- '+i.name+(i.note?' ('+i.note+')':'')).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('Liste copiée'),()=>toast('Copie refusée par le navigateur'))};
+}
+
+/* ---------- Édition ---------- */
+function vEdition(a){
+  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Édition</h1><button class="btn dark" type="button" id="newC">Nouveau cocktail</button></div><p class="note">Décoche « Sur la carte » pour cacher un cocktail aux clients sans le supprimer.</p>';
+  const cs=cocksList();
+  for(const f of FAM){const list=cs.filter(c=>c.family===f);if(!list.length)continue;h+='<div class="fam"><h2>'+esc(f)+'</h2></div><div class="list">';for(const c of list)h+='<div class="li"><div class="grow"><strong>'+esc(c.name)+'</strong>'+(isCrea(c)?' '+creaBadge(c):'')+'<div class="note">'+esc((c.items||[]).map(nm).join(', '))+'</div></div><label class="switch" style="min-height:40px"><input type="checkbox" data-menu="'+esc(c.id)+'"'+(c.onMenu!==false?' checked':'')+'> Sur la carte</label><button class="btn sm" type="button" data-ec="'+esc(c.id)+'">Modifier</button></div>';h+='</div>'}
+  a.innerHTML=h;
+  $('newC').onclick=()=>editCock(null);
+  a.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>editCock(b.dataset.ec));
+  a.querySelectorAll('[data-menu]').forEach(b=>b.onchange=()=>act('patchCock',{id:b.dataset.menu,fields:{onMenu:b.checked}}));
+}
+function editCock(id){
+  const c=id?JSON.parse(JSON.stringify(S.cocks[id])):{name:'',family:'Gin',kind:null,creator:'',items:[{ing:'',dose:'',label:'',optional:false}],method:'',onMenu:true,served:0,order:999};
+  if(!c.items.length) c.items.push({ing:'',dose:'',label:'',optional:false});
+  const ingOpts=v=>'<option value="">— choisir —</option><option value="__new">+ Créer un nouvel ingrédient…</option>'+ingsList().map(i=>'<option value="'+esc(i.id)+'"'+(i.id===v?' selected':'')+'>'+esc(i.name)+'</option>').join('');
+  const rowsHtml=()=>c.items.map((it,k)=>'<div class="item-row" data-k="'+k+'"><select aria-label="Ingrédient '+(k+1)+'" data-f="ing">'+ingOpts(it.ing)+'</select><input aria-label="Dose '+(k+1)+'" data-f="dose" placeholder="2 cl, Top…" value="'+esc(it.dose||'')+'"><input aria-label="Nom affiché '+(k+1)+'" data-f="label" placeholder="Nom affiché (facultatif)" value="'+esc(it.label||'')+'"><label title="Ne bloque pas le cocktail s\'il manque et n\'est pas déduit du stock"><input type="checkbox" data-f="optional"'+(it.optional?' checked':'')+'> facultatif</label><button class="btn ghost sm" type="button" data-rm="'+k+'" aria-label="Retirer la ligne '+(k+1)+'">✕</button></div>').join('');
+  const kindChecked=k=>c.kind===k||(k==='classique'&&id&&c.kind!=='creation')?' checked':'';
+  openModal('<h2 id="dlg-title">'+(id?esc(c.name):'Nouveau cocktail')+'</h2>'+
+  '<div class="field"><span style="font-size:13px;font-weight:600;color:var(--sub)" id="k-l">Type de cocktail</span><div class="kind" role="radiogroup" aria-labelledby="k-l"><label><input type="radio" name="kind" value="classique"'+kindChecked('classique')+'> Classique</label><label><input type="radio" name="kind" value="creation"'+kindChecked('creation')+'> '+STAR.replace('aria-hidden','style="width:16px;height:16px" aria-hidden')+' Création maison</label></div></div>'+
+  '<div class="field" id="c-cr-w"'+(c.kind==='creation'?'':' hidden')+'><label for="c-cr">Créé par</label><input id="c-cr" placeholder="Prénom du créateur" value="'+esc(c.creator||'')+'"></div>'+
+  '<div class="grid2"><div class="field"><label for="c-n">Nom</label><input id="c-n" value="'+esc(c.name)+'"></div><div class="field"><label for="c-f">Alcool principal</label><select id="c-f">'+FAM.map(f=>'<option'+(f===c.family?' selected':'')+'>'+esc(f)+'</option>').join('')+'</select></div></div>'+
+  '<div class="field"><span style="font-size:13px;font-weight:600;color:var(--sub)">Ingrédients</span><div id="c-rows" style="display:flex;flex-direction:column;gap:6px">'+rowsHtml()+'</div><div id="c-new"></div><button class="btn sm" type="button" id="c-add" style="align-self:flex-start;margin-top:6px">+ Ajouter une ligne</button>'+
+  '<div class="hint"><strong>Dose</strong> : écris « 2 cl » pour qu\'elle soit déduite du stock (« Top », « 2 dash »… ne sont pas déduits).<br><strong>Facultatif</strong> : à cocher pour un ingrédient en plus, comme le Baileys de l\'expresso martini. Il s\'affiche « (facultatif) », ne rend pas le cocktail indisponible s\'il manque et n\'est pas déduit du stock.<br>Un ingrédient qui n\'existe pas encore ? Choisis « + Créer un nouvel ingrédient » dans la liste.</div></div>'+
+  '<div class="field"><label for="c-m">Méthode (facultatif)</label><textarea id="c-m">'+esc(c.method||'')+'</textarea></div>'+
+  '<p class="note" id="c-err" role="alert" style="color:var(--bad)"></p>'+
+  '<div class="dlg-actions">'+(id?'<button class="btn danger" type="button" id="c-del" style="margin-right:auto">Supprimer</button>':'')+'<button class="btn ghost" type="button" id="c-x">Annuler</button><button class="btn primary" type="button" id="c-ok">Enregistrer</button></div>',m=>{
+    const box=m.querySelector('#c-rows'), nw=m.querySelector('#c-new');
+    m.querySelectorAll('input[name="kind"]').forEach(r=>r.onchange=()=>{c.kind=r.value;const w=m.querySelector('#c-cr-w');w.hidden=r.value!=='creation';if(!w.hidden)m.querySelector('#c-cr').focus()});
+    const sync=()=>{box.querySelectorAll('.item-row').forEach(r=>{const it=c.items[+r.dataset.k];const v=r.querySelector('[data-f="ing"]').value;it.ing=v==='__new'?'':v;it.dose=r.querySelector('[data-f="dose"]').value.trim();it.label=r.querySelector('[data-f="label"]').value.trim();it.optional=r.querySelector('[data-f="optional"]').checked})};
+    const redraw=()=>{box.innerHTML=rowsHtml();bindRows()};
+    const newIng=k=>{
+      sync();
+      nw.innerHTML='<div class="newing"><strong>Nouvel ingrédient</strong><div class="grid2"><div class="field"><label for="n-n">Nom</label><input id="n-n"></div><div class="field"><label for="n-c">Catégorie</label><select id="n-c">'+CATS.map(x=>'<option>'+x+'</option>').join('')+'</select></div><div class="field"><label for="n-u">Unité</label><select id="n-u">'+UNITS.map(x=>'<option>'+x+'</option>').join('')+'</select></div><div class="field"><label for="n-o">Acheter ou maison</label><select id="n-o"><option>Acheter</option><option>Maison</option><option>Acheter ou maison</option></select></div></div><div class="dlg-actions"><button class="btn ghost sm" type="button" id="n-x">Annuler</button><button class="btn primary sm" type="button" id="n-ok">Créer et utiliser</button></div></div>';
+      const nn=nw.querySelector('#n-n'); nn.focus();
+      nw.querySelector('#n-x').onclick=()=>{nw.innerHTML='';redraw()};
+      nw.querySelector('#n-ok').onclick=async()=>{
+        const name=nn.value.trim(); if(!name){nn.classList.remove('shake');void nn.offsetWidth;nn.classList.add('shake');nn.focus();return}
+        const unit=nw.querySelector('#n-u').value;
+        const data={name,cat:nw.querySelector('#n-c').value,unit,stock:0,alert:null,bottle:unit==='cl'?70:null,perUnit:null,source:nw.querySelector('#n-o').value,subs:[],note:'',order:999};
+        const nid=slug(name);
+        if(await act('setIng',{id:nid,data},name+' ajouté au stock (à 0)')){c.items[k].ing=nid;nw.innerHTML='';redraw();const d=box.querySelector('.item-row[data-k="'+k+'"] [data-f="dose"]');if(d)d.focus()}
+      };
+    };
+    const bindRows=()=>{
+      box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sync();c.items.splice(+b.dataset.rm,1);if(!c.items.length)c.items.push({ing:'',dose:'',label:'',optional:false});redraw()});
+      box.querySelectorAll('[data-f="ing"]').forEach(s=>s.onchange=()=>{if(s.value==='__new') newIng(+s.closest('.item-row').dataset.k)});
+    };
+    bindRows();
+    m.querySelector('#c-add').onclick=()=>{sync();c.items.push({ing:'',dose:'',label:'',optional:false});redraw();const l=box.querySelector('.item-row:last-child select');if(l)l.focus()};
+    m.querySelector('#c-x').onclick=closeModal;
+    m.querySelector('#c-ok').onclick=async()=>{
+      sync();
+      const err=t=>{const e=m.querySelector('#c-err');e.textContent=t;const b=m.querySelector('#c-ok');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
+      const kind=(m.querySelector('input[name="kind"]:checked')||{}).value;
+      const name=m.querySelector('#c-n').value.trim();
+      const creator=m.querySelector('#c-cr').value.trim();
+      if(!kind) return err('Choisis si c\'est un classique ou une création maison.');
+      if(kind==='creation'&&!creator){m.querySelector('#c-cr').focus();return err('Indique qui a créé ce cocktail.')}
+      if(!name){m.querySelector('#c-n').focus();return err('Donne un nom au cocktail.')}
+      const items=c.items.filter(it=>it.ing).map(it=>{const o={ing:it.ing,dose:it.dose};if(it.label)o.label=it.label;if(it.optional)o.optional=true;return o});
+      if(!items.length) return err('Ajoute au moins un ingrédient.');
+      const data={name,family:m.querySelector('#c-f').value,kind,creator:kind==='creation'?creator:'',items,method:m.querySelector('#c-m').value.trim(),onMenu:c.onMenu!==false,served:c.served||0,order:c.order??999};
+      if(await act('setCock',{id:id||slug(name),data},kind==='creation'?name+' ajouté aux créations maison':'Cocktail enregistré'))closeModal();
+    };
+    const del=m.querySelector('#c-del');
+    if(del) del.onclick=async()=>{closeModal();if(!(await confirmBox('Supprimer '+c.name+' ?','La recette sera définitivement supprimée. Pour juste la cacher de la carte, décoche « Sur la carte ».','Supprimer',true)))return;act('delCock',{id},'Cocktail supprimé');};
+  });
+}
+
+
+/* ---------- boot ---------- */
+async function boot(){
+  render();
+  try{await getMenu()}catch(e){S.dead='La carte ne répond pas pour le moment. Réessaie dans un instant.'}
+  if(S.pin){try{await admin('load')}catch(e){}}
+  render();
+  setInterval(poll,15000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});
+}
+let polling=false;
+async function poll(){
+  if(polling||document.visibilityState!=='visible'||modalOpen()||S.busy)return;polling=true;
+  try{if(unlocked())await admin('load');else await getMenu();refresh()}catch(e){}
+  polling=false;
+}
+boot();
+})();
+
+</script>
+</body>
+</html>
