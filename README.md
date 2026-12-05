@@ -10,8 +10,7 @@ Carte des cocktails pour les invités + espace barman (recettes, stock, courses,
 ## Structure
 
 - `index.html` : la page (carte + espace barman)
-- `build.mjs` : patchs appliqués à `index.html` au build, écrit `public/index.html`
-- `serve.js` : fonction « Servir » (choix des alternatives et des ingrédients facultatifs), injectée par `build.mjs`
+- `build.mjs` : copie `index.html` dans `public/` (étape de build Vercel)
 - `api/admin.js` : actions barman (protégées par le PIN)
 - `api/menu.js` : carte publique
 - `api/_logic.js` : calculs (dispo, quantités, déductions de stock)
@@ -19,3 +18,5 @@ Carte des cocktails pour les invités + espace barman (recettes, stock, courses,
 - `api/_seed.js` : données de départ (utilisées seulement si le fichier de données n'existe pas)
 
 Chaque push sur `main` redéploie le site automatiquement.
+
+**Documentation complète (modèle de données, règles, comment modifier sans casser les stocks) : voir [CLAUDE.md](CLAUDE.md).**

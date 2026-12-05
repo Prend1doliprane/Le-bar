@@ -140,13 +140,34 @@ nav a{transition:background-color .2s,color .2s}
 <div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-btn" type="button" hidden>Annuler</button></div>
 <script>
 (function(){
-// Shared bar logic (also embedded in the client page)
+/* =====================================================================
+   LE BAR — script de la page (carte publique + espace barman)
+   ---------------------------------------------------------------------
+   Tout le front tient dans ce fichier, sans framework ni dépendance.
+   Plan du script :
+     1. LOGIQUE PARTAGÉE  : copie EXACTE de api/_logic.js (sans "export").
+                            ⚠ Si tu modifies l'une, modifie l'autre pareil.
+     2. CONSTANTES & ÉTAT : familles, catégories, unités, objet S (état).
+     3. API               : getMenu() (public), admin() (protégé par PIN),
+                            act() (file d'attente des actions barman).
+     4. TOAST & MODALE    : notifications avec "Annuler", fenêtres.
+     5. ROUTING           : vues via le #hash (carte/barman/stock/courses/
+                            edition). Hors carte = PIN obligatoire.
+     6. VUES              : vCarte, vBarman (+ askChoices/serve),
+                            vStock (+ editIng), vCourses, vEdition (+ editCock).
+     7. BOOT              : 1er rendu puis rafraîchissement toutes les 15 s.
+   Le serveur renvoie TOUJOURS l'état complet après une action barman :
+   applyState() remplace S.ings / S.cocks, puis refresh() redessine.
+   ===================================================================== */
+
+/* ---------- 1. Logique partagée (copie de api/_logic.js) ---------- */
 function useOf(st,it,id){
   const ing=st.ingredients[id||it.ing]; if(!ing) return null;
   const d=String(it.dose||'').replace(',','.');
   const m=d.match(/^\s*(\d+(?:\.\d+)?)\s*(cl)?(?![a-z])/i); if(!m) return null;
   const n=parseFloat(m[1]);
   if(ing.unit==='cl') return m[2]?n:null;
+  if(ing.unit==='trait') return m[2]?null:n;
   if(ing.unit==='pièce'){
     if(m[2]) return ing.perUnit? n/ing.perUnit : null;
     return /^\s*\d+(?:\.\d+)?\s*$/.test(d)? n : null;
@@ -158,7 +179,7 @@ function enough(st,it,id){const ing=st.ingredients[id];if(!ing)return false;if(i
 function pick(st,it){return cands(st,it).find(id=>enough(st,it,id))||null}
 function nameOf(st,it){
   const ing=st.ingredients[it.ing]; const base=it.label||(ing?ing.name:'?');
-  const alts=cands(st,it).slice(1).map(id=>st.ingredients[id].name);
+  const alts=cands(st,it).slice(1).filter(id=>!st.ingredients[id].silentSub).map(id=>st.ingredients[id].name);
   return alts.length?base+' ou '+alts.join(' ou ').toLowerCase():base;
 }
 function missing(st,c){
@@ -170,15 +191,16 @@ function missing(st,c){
   }
   return out;
 }
-function serveDeltas(st,c){
+function serveDeltas(st,c,choices){
   const deltas={};
-  for(const it of (c.items||[])){
-    if(it.optional) continue;
-    const id=pick(st,it)||it.ing;
-    const ing=st.ingredients[id]; if(!ing||ing.stock==null) continue;
-    const u=useOf(st,it,id); if(u==null) continue;
+  (c.items||[]).forEach((it,idx)=>{
+    const ch=choices&&choices[idx];
+    if(it.optional&&!(ch&&cands(st,it).includes(ch))) return;
+    const id=(ch&&cands(st,it).includes(ch))?ch:(pick(st,it)||it.ing);
+    const ing=st.ingredients[id]; if(!ing||ing.stock==null) return;
+    const u=useOf(st,it,id); if(u==null) return;
     deltas[id]=(deltas[id]||0)+u;
-  }
+  });
   return deltas;
 }
 function publicMenu(st){
@@ -191,9 +213,14 @@ function publicMenu(st){
   return {cocktails:list,updatedAt:st.updatedAt||0};
 }
 
-const FAM=['Gin','Rhum','Vodka','Cachaça','Tequila','Whisky & co','Sans alcool'];
+/* ---------- 2. Constantes & état ---------- */
+// Familles de cocktails (ordre d'affichage sur la carte). Ajouter une famille = l'ajouter ici.
+const FAM=['Gin','Rhum','Vodka','Cachaça','Tequila','Whisky & co','Shooters','Sans alcool'];
+// Catégories d'ingrédients (ordre dans Stock et Courses).
 const CATS=['Alcool','Liqueur','Sirop','Bitters','Frais','Soda'];
+// Unités : cl (liquides), pièce (citron, œuf : perUnit = cl de jus par pièce), g, trait (bitters, 1 bouteille 100 ml ≈ 100 traits).
 const UNITS=['cl','pièce','g','trait'];
+// S = tout l'état côté navigateur. pin vient de sessionStorage (oublié à la fermeture de l'onglet).
 const S={menu:null,ings:{},cocks:{},settings:{hideOut:false},pin:null,loaded:false,dead:null,q:'',busy:false};
 try{S.pin=sessionStorage.getItem('bar-pin')}catch(e){}
 const st=()=>({ingredients:S.ings,cocktails:S.cocks,settings:S.settings});
@@ -211,7 +238,8 @@ const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const isCrea=c=>c.kind==='creation';
 const creaBadge=c=>'<span class="crea">'+STAR+(c.creator?'par '+esc(c.creator):'Création maison')+'</span>';
 
-/* ---------- API ---------- */
+/* ---------- 3. API ---------- */
+// /api/menu : carte publique, sans PIN. /api/admin : POST {action,...} + en-tête x-pin.
 async function getMenu(){const r=await fetch('/api/menu',{cache:'no-store'});if(!r.ok)throw new Error('menu');S.menu=await r.json();S.dead=null}
 function applyState(s){
   S.ings={};for(const[k,v] of Object.entries(s.ingredients||{}))S.ings[k]={...v,id:k};
@@ -237,7 +265,7 @@ function lock(expired){
   if(expired)toast('Code refusé, espace barman verrouillé');
 }
 
-/* ---------- toast & modal ---------- */
+/* ---------- 4. Toast & modale ---------- */
 let tT=null;
 function toast(msg,undo){$('toast-msg').textContent=msg;const b=$('toast-btn');b.hidden=!undo;b.onclick=undo?()=>{hideToast();undo()}:null;const t=$('toast');t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(tT);tT=setTimeout(hideToast,undo?7000:3500)}
 function hideToast(){$('toast').classList.remove('show')}
@@ -247,7 +275,7 @@ function closeModal(){const m=$('modal');m.classList.remove('open');m.innerHTML=
 const modalOpen=()=>$('modal').classList.contains('open');
 function confirmBox(title,text,okLabel,danger){return new Promise(res=>{openModal('<h2 id="dlg-title">'+esc(title)+'</h2><p>'+esc(text)+'</p><div class="dlg-actions"><button class="btn ghost" type="button" data-a="no">Annuler</button><button class="btn '+(danger?'danger':'primary')+'" type="button" data-a="ok">'+esc(okLabel)+'</button></div>',m=>{m.querySelector('[data-a="no"]').onclick=()=>{closeModal();res(false)};m.querySelector('[data-a="ok"]').onclick=()=>{closeModal();res(true)}})})}
 
-/* ---------- routing ---------- */
+/* ---------- 5. Routing (#carte, #barman, #stock, #courses, #edition) ---------- */
 const VIEWS=[['carte','Carte'],['barman','Barman'],['stock','Stock'],['courses','Courses'],['edition','Édition']];
 function view(){const h=location.hash.slice(1);const ok=VIEWS.some(v=>v[0]===h);if(!ok||(!unlocked()&&h!=='carte'))return 'carte';return h}
 function renderNav(){
@@ -290,7 +318,7 @@ function refresh(){
   render();
 }
 
-/* ---------- Carte ---------- */
+/* ---------- 6a. Vue Carte (publique) : utilise S.menu venu de /api/menu ---------- */
 function vCarte(a){
   const menu=unlocked()?publicMenu(st()):S.menu;
   const cs=(menu.cocktails||[]).slice().sort(byOrder);
@@ -304,7 +332,7 @@ function vCarte(a){
   a.innerHTML=h;
 }
 
-/* ---------- Barman ---------- */
+/* ---------- 6b. Vue Barman : recettes + bouton Servir ---------- */
 function vBarman(a){a.innerHTML='<div class="toolbar"><label class="sr" for="q">Chercher un cocktail</label><input id="q" class="search" type="search" placeholder="Chercher un cocktail ou un ingrédient" value="'+esc(S.q)+'"></div><div id="blist"></div>';$('q').oninput=e=>{S.q=e.target.value;bList()};bList()}
 function bList(){
   const q=S.q.trim().toLowerCase(),el=$('blist');if(!el)return;
@@ -327,12 +355,32 @@ function bList(){
   el.innerHTML=h+'</div>';
   el.querySelectorAll('[data-serve]').forEach(b=>b.onclick=()=>serve(b.dataset.serve,false));
 }
-async function serve(id,force){
-  if(S.busy)return;const c=S.cocks[id];if(!c)return;S.busy=true;
+// askChoices : avant de servir, demande quoi a été utilisé :
+//  - ingrédient obligatoire avec plusieurs alternatives en stock (citron frais / jus en bouteille, œuf / aquafaba)
+//  - ingrédient facultatif en stock (bitters, mousse...) : "Pas mis" ou l'ingrédient.
+// Renvoie {indexDeLaLigne: idIngrédient} envoyé au serveur dans 'choices'.
+function askChoices(c){
+  const groups=[];
+  (c.items||[]).forEach((it,idx)=>{if(it.optional){const ok=cands(st(),it).filter(x=>S.ings[x].stock!=null&&enough(st(),it,x));if(ok.length)groups.push({idx,it,ok:[...ok,''],def:ok[0],opt:true});return}const ok=cands(st(),it).filter(x=>enough(st(),it,x));if(ok.length>1)groups.push({idx,it,ok,def:pk(it)})});
+  if(!groups.length) return Promise.resolve({});
+  const qty=x=>S.ings[x].stock==null?'non suivi':'reste '+fmt(S.ings[x].stock)+' '+S.ings[x].unit;
+  return new Promise(res=>{
+    openModal('<h2 id="dlg-title">'+esc(c.name)+'</h2><p class="note" style="margin:0">Qu\'est-ce que tu as utilisé ?</p>'+groups.map(g=>'<fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--sub);margin-bottom:6px">'+esc(g.it.dose||'')+' — '+esc(g.it.label||S.ings[g.it.ing].name)+(g.opt?' (facultatif)':'')+'</legend><div class="kind">'+g.ok.map(x=>'<label><input type="radio" name="ch'+g.idx+'" value="'+esc(x)+'"'+(x===g.def?' checked':'')+'> '+(x===''?'Pas mis':esc(S.ings[x].name)+' <span class="muted" style="font-size:12px">('+esc(qty(x))+')</span>')+'</label>').join('')+'</div></fieldset>').join('')+'<div class="dlg-actions"><button class="btn ghost" type="button" id="ch-x">Annuler</button><button class="btn primary" type="button" id="ch-ok">Servir</button></div>',m=>{
+      m.querySelector('#ch-x').onclick=()=>{closeModal();res(null)};
+      m.querySelector('#ch-ok').onclick=()=>{const out={};groups.forEach(g=>{const r=m.querySelector('input[name="ch'+g.idx+'"]:checked');if(r&&r.value)out[g.idx]=r.value});closeModal();res(out)};
+    });
+  });
+}
+// serve : envoie l'action 'serve'. Si des ingrédients manquent, le serveur répond needConfirm
+// et on redemande avec force=true. Le toast "Annuler" renvoie 'unserve' avec les quantités déduites.
+async function serve(id,force,choices){
+  if(S.busy)return;const c=S.cocks[id];if(!c)return;
+  if(!choices){choices=await askChoices(c);if(!choices)return}
+  S.busy=true;
   try{
-    const j=await admin('serve',{id,force});
+    const j=await admin('serve',{id,force,choices});
     S.busy=false;
-    if(j.needConfirm){if(await confirmBox('Il manque des ingrédients','Manque : '+j.missing.join(', ')+'. Servir quand même ? Le stock descendra à zéro pour ces ingrédients.','Servir quand même'))return serve(id,true);return}
+    if(j.needConfirm){if(await confirmBox('Il manque des ingrédients','Manque : '+j.missing.join(', ')+'. Servir quand même ? Le stock descendra à zéro pour ces ingrédients.','Servir quand même'))return serve(id,true,choices);return}
     refresh();
     setTimeout(()=>{const b=document.querySelector('[data-serve="'+id+'"]');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}},60);
     const deltas=j.deltas||{};
@@ -340,7 +388,8 @@ async function serve(id,force){
   }catch(e){S.busy=false;if(e.code!=='pin')toast("Le service n'a pas été enregistré, réessaie.")}
 }
 
-/* ---------- Stock ---------- */
+
+/* ---------- 6c. Vue Stock : ajuster les quantités, éditer un ingrédient ---------- */
 function vStock(a){
   let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Stock</h1><button class="btn dark" type="button" id="addIng">Ajouter un ingrédient</button></div>';
   h+='<label class="switch"><input type="checkbox" id="hideOut"'+(S.settings.hideOut?' checked':'')+'> Masquer de la carte les cocktails indisponibles</label>';
@@ -354,7 +403,7 @@ function vStock(a){
     const s=status(i),step=i.unit==='cl'?5:1;
     h+='<tr><td><button class="btn ghost sm" type="button" data-edit="'+esc(i.id)+'" style="padding:0;min-height:32px;color:var(--ink);font-weight:600">'+esc(i.name)+'</button></td><td class="qty">'+(i.stock==null?'<span class="muted">—</span>':fmt(i.stock)+' '+esc(i.unit))+'</td><td><span class="pill '+s+'">'+STAT[s]+'</span></td><td><div class="step">';
     if(i.stock!=null)h+='<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="-'+step+'" aria-label="Retirer '+step+' '+esc(i.unit)+' de '+esc(i.name)+'">−'+step+'</button><button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+step+'" aria-label="Ajouter '+step+' '+esc(i.unit)+' à '+esc(i.name)+'">+'+step+'</button>';
-    if(i.bottle)h+='<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+i.bottle+'">+ '+(i.unit==='cl'?'bouteille':'lot')+'</button>';
+    if(i.bottle)h+='<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+i.bottle+'">+ '+(i.unit==='cl'?'bouteille':i.unit==='trait'?'bouteille 100 ml':'lot')+'</button>';
     if(i.stock==null)h+='<button class="btn sm" type="button" data-edit="'+esc(i.id)+'">Suivre</button>';
     h+='</div></td></tr>';
   }
@@ -388,7 +437,7 @@ function editIng(id){
     m.querySelector('#f-ok').onclick=async()=>{
       const name=m.querySelector('#f-n').value.trim();if(!name){m.querySelector('#f-n').focus();return}
       const r=m.querySelector('#f-r').value;
-      const data={name,cat:m.querySelector('#f-c').value,unit:m.querySelector('#f-u').value,stock:nv('#f-s'),alert:nv('#f-a'),bottle:nv('#f-b'),perUnit:nv('#f-p'),source:m.querySelector('#f-o').value,subs:r?[r]:[],note:m.querySelector('#f-t').value.trim(),order:i.order??999};
+      const data={name,cat:m.querySelector('#f-c').value,unit:m.querySelector('#f-u').value,stock:nv('#f-s'),alert:nv('#f-a'),bottle:nv('#f-b'),perUnit:nv('#f-p'),source:m.querySelector('#f-o').value,subs:r?[r]:[],silentSub:!!i.silentSub,note:m.querySelector('#f-t').value.trim(),order:i.order??999};
       if(await act('setIng',{id:id||slug(name),data},'Ingrédient enregistré'))closeModal();
     };
     const del=m.querySelector('#f-del');
@@ -400,12 +449,12 @@ function editIng(id){
   });
 }
 
-/* ---------- Courses ---------- */
+/* ---------- 6d. Vue Courses : à acheter / à préparer maison (selon 'source') ---------- */
 function vCourses(a){
   const need=ingsList().filter(i=>['low','out'].includes(status(i)));
   const blocked=cocksList().filter(c=>c.onMenu!==false&&miss(c).length);
   const buy=need.filter(i=>i.source!=='Maison'),make=need.filter(i=>i.source==='Maison');
-  const row=(i,verb)=>'<div class="li"><span class="pill '+status(i)+'">'+STAT[status(i)]+'</span><div class="grow"><strong>'+esc(i.name)+'</strong> <span class="muted">— reste '+fmt(i.stock)+' '+esc(i.unit)+'</span>'+(i.source==='Acheter ou maison'?' <span class="chip">ou maison</span>':'')+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+'</div>'+(i.bottle?'<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+i.bottle+'">'+verb+' (+'+fmt(i.bottle)+' '+esc(i.unit)+')</button>':'')+'</div>';
+  const row=(i,verb)=>'<div class="li"><span class="pill '+status(i)+'">'+STAT[status(i)]+'</span><div class="grow"><strong>'+esc(i.name)+'</strong> <span class="muted">— reste '+fmt(i.stock)+' '+esc(i.unit)+'</span>'+(i.source==='Acheter ou maison'?' <span class="chip">ou maison</span>':'')+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+'</div>'+(i.bottle?'<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+i.bottle+'">'+verb+' (+'+(i.unit==='trait'?'1 bouteille':fmt(i.bottle)+' '+esc(i.unit))+')</button>':'')+'</div>';
   let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Courses</h1></div>';
   if(!need.length)h+='<div class="empty">Rien à racheter ni à préparer pour l\'instant. Les ingrédients apparaissent ici quand ils passent sous leur seuil d\'alerte.</div>';
   else{
@@ -419,7 +468,7 @@ function vCourses(a){
   const cp=$('copy');if(cp)cp.onclick=()=>{const txt='Courses bar :\n'+buy.map(i=>'- '+i.name+(i.note?' ('+i.note+')':'')).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('Liste copiée'),()=>toast('Copie refusée par le navigateur'))};
 }
 
-/* ---------- Édition ---------- */
+/* ---------- 6e. Vue Édition : créer / modifier les cocktails ---------- */
 function vEdition(a){
   let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Édition</h1><button class="btn dark" type="button" id="newC">Nouveau cocktail</button></div><p class="note">Décoche « Sur la carte » pour cacher un cocktail aux clients sans le supprimer.</p>';
   const cs=cocksList();
@@ -456,7 +505,7 @@ function editCock(id){
       nw.querySelector('#n-ok').onclick=async()=>{
         const name=nn.value.trim(); if(!name){nn.classList.remove('shake');void nn.offsetWidth;nn.classList.add('shake');nn.focus();return}
         const unit=nw.querySelector('#n-u').value;
-        const data={name,cat:nw.querySelector('#n-c').value,unit,stock:0,alert:null,bottle:unit==='cl'?70:null,perUnit:null,source:nw.querySelector('#n-o').value,subs:[],note:'',order:999};
+        const data={name,cat:nw.querySelector('#n-c').value,unit,stock:0,alert:null,bottle:unit==='cl'?70:unit==='trait'?100:null,perUnit:null,source:nw.querySelector('#n-o').value,subs:[],note:'',order:999};
         const nid=slug(name);
         if(await act('setIng',{id:nid,data},name+' ajouté au stock (à 0)')){c.items[k].ing=nid;nw.innerHTML='';redraw();const d=box.querySelector('.item-row[data-k="'+k+'"] [data-f="dose"]');if(d)d.focus()}
       };
@@ -488,7 +537,7 @@ function editCock(id){
 }
 
 
-/* ---------- boot ---------- */
+/* ---------- 7. Boot & rafraîchissement automatique ---------- */
 async function boot(){
   render();
   try{await getMenu()}catch(e){S.dead='La carte ne répond pas pour le moment. Réessaie dans un instant.'}

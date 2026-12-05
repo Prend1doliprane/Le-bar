@@ -1,3 +1,4 @@
+// GET /api/menu — carte publique pour les invités (aucun PIN). Renvoie publicMenu(state).
 import { load } from './_store.js';
 import { publicMenu } from './_logic.js';
 export default async function handler(req,res){

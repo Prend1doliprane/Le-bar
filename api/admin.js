@@ -1,3 +1,19 @@
+// POST /api/admin — toutes les actions de l'espace barman.
+// Sécurité : en-tête "x-pin" comparé à la variable d'environnement BAR_PIN (comparaison à temps constant).
+// Corps JSON : { action, id?, ... }. Réponse : { state (état complet), ...infos }.
+// Actions :
+//   load                         -> renvoie juste l'état
+//   setIng  {id,data}            -> crée/remplace un ingrédient (nettoyé par cleanIng)
+//   delIng  {id}                 -> supprime un ingrédient
+//   adjust  {id,delta}           -> stock += delta (jamais < 0)
+//   setCock {id,data}            -> crée/remplace un cocktail (nettoyé par cleanCock)
+//   delCock {id}                 -> supprime un cocktail
+//   patchCock {id,fields:{onMenu}} -> afficher/masquer sur la carte
+//   settings {hideOut}           -> masquer les cocktails indisponibles sur la carte publique
+//   serve   {id,force,choices}   -> sert un cocktail : si manque et !force -> {needConfirm,missing},
+//                                   sinon déduit serveDeltas() et renvoie {deltas}
+//   unserve {id,deltas}          -> annule un service (rajoute les deltas)
+// Concurrence : lecture + modif + écriture avec etag, jusqu'à 4 essais ; le dernier écrit en force.
 import { timingSafeEqual, createHash } from 'node:crypto';
 import { load, save, Conflict } from './_store.js';
 import { missing, serveDeltas } from './_logic.js';

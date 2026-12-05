@@ -1,3 +1,19 @@
+// Logique métier partagée : disponibilité des cocktails, quantités, déductions de stock.
+// ⚠ Ce fichier est COPIÉ tel quel (sans les "export") dans le <script> de index.html.
+//    Toute modification ici doit être reportée là-bas (et inversement).
+//
+// useOf(st,it,id)  : quantité à déduire du stock de l'ingrédient `id` pour la ligne de recette `it`,
+//                    dans l'unité de l'ingrédient. null = quantité non chiffrable ("Top", "À l'œil"...).
+//                    cl : "4 cl" -> 4 ; trait : "2 dash" -> 2 ; pièce : "2" -> 2, ou "3 cl" / perUnit.
+// cands(st,it)     : ingrédient prévu + ses remplaçants (champ subs), ex. oeuf -> [oeuf, aquafaba].
+// enough(st,it,id) : assez de stock ? (stock null = "non suivi" = toujours dispo).
+// pick(st,it)      : premier candidat dispo, sinon null.
+// nameOf(st,it)    : nom affiché ("Blanc d'œuf ou aquafaba"). Les remplaçants silentSub ne s'affichent pas.
+// missing(st,c)    : noms des ingrédients OBLIGATOIRES manquants (facultatifs ignorés).
+// serveDeltas(st,c,choices) : {idIngrédient: quantité} à retirer quand on sert c.
+//                    choices = {indexLigne: idChoisi} venant de la fenêtre "Servir".
+//                    Ligne facultative : déduite SEULEMENT si choisie dans choices.
+// publicMenu(st)   : version publique de la carte (pas de stocks ni de doses).
 // Shared bar logic (also embedded in the client page)
 export function useOf(st,it,id){
   const ing=st.ingredients[id||it.ing]; if(!ing) return null;

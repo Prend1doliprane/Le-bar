@@ -1,0 +1,188 @@
+# Le Bar — guide complet pour Claude
+
+Lis ce fichier en entier avant de toucher au projet. Il explique ce qu'est l'appli, comment elle marche,
+où sont les données et les règles à ne jamais enfreindre.
+
+## 1. Contexte
+
+- Propriétaire : **Quentin**. Il parle **français** et utilise surtout son **téléphone**. Réponds en français,
+  de façon courte, et explique simplement : il n'est pas développeur.
+- L'appli sert à ses soirées cocktails à la maison :
+  - **la carte** pour les invités : publique, accessible par QR code ;
+  - **l'espace barman** pour Quentin, protégé par un code PIN. Il contient les recettes, le stock, les courses et l'éditeur.
+- En ligne : **https://le-bar.vercel.app** (alias : le-bar-we-caps.vercel.app).
+
+## 2. Règles d'or
+
+1. **Ne jamais remettre les stocks à zéro ni les écraser.** Quentin saisit ses vrais stocks dans l'appli.
+   Ils vivent dans Vercel Blob (`bar/state.json`), pas dans le code. Un déploiement de code ne les touche pas.
+   Toute modification de données passe par une migration qui ne modifie que les champs visés
+   (voir section 7) et **jamais `stock`**, sauf demande explicite de Quentin.
+2. **`api/_logic.js` et le bloc « 1. Logique partagée » du `<script>` de `index.html` doivent rester identiques**
+   (le second est une copie du premier, sans les `export`). Si tu modifies l'un, reporte la modification dans l'autre.
+3. **Le code PIN n'apparaît jamais dans le code.** Il est dans la variable d'environnement Vercel `BAR_PIN`.
+   Quentin le connaît. Ne l'écris pas dans le dépôt.
+4. Pas de framework ni de dépendance front. Le seul paquet npm est `@vercel/blob`. Garde ce fonctionnement simple.
+5. Avant de pousser, vérifie au minimum :
+   - `node --check` sur chaque fichier de `api/*.js` ;
+   - la syntaxe du `<script>` de `index.html` (extrais-le dans un fichier `.js`, puis lance `node --check`) ;
+   - `node build.mjs`.
+
+## 3. Hébergement et services
+
+Deux services seulement : **Vercel** et **GitHub**. Pas de Supabase.
+
+| Quoi | Où |
+|---|---|
+| Code | GitHub, dépôt `le-bar` (privé). Chaque push sur `main` redéploie le site automatiquement. |
+| Hébergement | Vercel, équipe **we-caps** (`team_8TQD2t5e7nMdi6pXaxTHNEkd`), projet **le-bar** (`prj_c4AI8Aw0cU1MOAUNjeayk3H5hm5U`). Node 22.x, fonctions en région `cdg1` (Paris). |
+| Données | Vercel Blob, store privé **le-bar-data** (`store_PLyThueEtsHnN2hs`). Un seul fichier : `bar/state.json`. |
+| Variables d'env. | `BAR_PIN` (le code barman, sensible) et `BLOB_READ_WRITE_TOKEN` (créée automatiquement par le store). |
+
+`vercel.json` contient `buildCommand: node build.mjs` et `outputDirectory: public`. `build.mjs` copie simplement
+`index.html` dans `public/`. Les fichiers de `api/` deviennent des fonctions serverless : `/api/menu` et `/api/admin`.
+Les fichiers dont le nom commence par `_` ne sont pas exposés : ce sont des modules internes.
+
+Protection Vercel : seuls les déploiements *preview* sont protégés. La production est publique, et c'est voulu
+pour que les invités puissent voir la carte.
+
+## 4. Fichiers
+
+```
+index.html       Toute la page : HTML, CSS et JS (carte + espace barman). Plan détaillé en tête du <script>.
+build.mjs        Copie index.html -> public/index.html (étape de build Vercel).
+vercel.json      Config de build.
+package.json     Dépendance @vercel/blob, Node 22.
+api/menu.js      GET : carte publique (publicMenu).
+api/admin.js     POST : toutes les actions barman, protégées par le PIN. La liste est en tête du fichier.
+api/_logic.js    Règles métier : disponibilité, doses, déductions. Copié dans index.html.
+api/_store.js    Lecture et écriture de bar/state.json dans Vercel Blob.
+api/_seed.js     Données de départ, utilisées seulement si le Blob est vide.
+```
+
+## 5. Modèle de données (`bar/state.json`)
+
+```js
+{
+  ingredients: {
+    "<id>": {
+      name: "Gin",
+      cat: "Alcool",          // 'Alcool'|'Liqueur'|'Sirop'|'Bitters'|'Frais'|'Soda' (ordre d'affichage = CATS)
+      unit: "cl",             // 'cl'|'pièce'|'g'|'trait'
+      stock: 45,              // quantité restante dans l'unité ; null = "non suivi" (toujours considéré dispo)
+      alert: null,            // seuil "Bas" (optionnel)
+      bottle: 70,             // taille d'une bouteille/d'un lot -> bouton "+ bouteille" dans Stock et Courses
+      perUnit: null,          // pour unit 'pièce' : cl de jus par pièce (citron jaune 3, citron vert 2.5, œuf 3)
+      source: "Acheter",      // 'Acheter'|'Maison'|'Acheter ou maison' -> section de l'onglet Courses
+      subs: ["aquafaba"],     // remplaçants acceptés (ids)
+      silentSub: false,       // true = ce remplaçant n'est pas affiché dans le nom ("Jus de citron" et non "... ou jus en bouteille")
+      note: "",
+      order: 0
+    }
+  },
+  cocktails: {
+    "<id>": {
+      name: "Whisky sour",
+      family: "Whisky & co",  // une valeur de FAM : Gin, Rhum, Vodka, Cachaça, Tequila, Whisky & co, Shooters, Sans alcool
+      kind: "classique",      // 'classique' | 'creation' (création maison -> badge étoile + nom du créateur)
+      creator: "",            // obligatoire si kind='creation'
+      items: [                // lignes de recette
+        { ing: "whisky", dose: "4 cl" },
+        { ing: "citron-jaune", dose: "2 cl", label: "Jus de citron" },  // label = nom affiché à la place du nom d'ingrédient
+        { ing: "angostura", dose: "2 dash", optional: true }            // optional = "facultatif"
+      ],
+      method: "",             // texte libre (préparation)
+      onMenu: true,           // visible sur la carte publique
+      served: 0,              // compteur de services
+      order: 18
+    }
+  },
+  settings: { hideOut: false }, // true = la carte publique cache les cocktails indisponibles (sinon : "indisponible")
+  updatedAt: 1796397366462
+}
+```
+
+Ids : minuscules, chiffres et tirets (`/^[a-z0-9][a-z0-9-]{0,60}$/`). Les nouveaux ids créés depuis l'appli
+reçoivent un suffixe aléatoire (`slug()`).
+
+### Ingrédients particuliers
+- `citron-jaune` (pièce, perUnit 3) a pour remplaçant `jus-citron` (« Jus de citron en bouteille », cl,
+  bouteille de 100 cl). Ce remplaçant est en `silentSub` : invisible dans le nom, mais proposé au service.
+- `oeuf` (pièce, perUnit 3) et `aquafaba` (cl) se remplacent mutuellement : `subs` est réciproque.
+- `angostura` et `bitter-cerise` : unité `trait`, `bottle` 100 (1 bouteille de 100 ml ≈ 100 traits).
+  Dans les recettes (whisky-sour, old-fashioned, thynthyn), ils sont **facultatifs**, car Quentin n'en avait
+  pas encore au départ.
+
+## 6. Règles métier
+
+- **Doses** (`useOf`) :
+  - `cl` : « 4 cl » → 4. « Top », « À l'œil » → non chiffrable, donc rien n'est déduit.
+  - `trait` : « 2 dash » ou « 2 traits » → 2.
+  - `pièce` : « 2 » → 2 pièces, ou « 3 cl » → 3 / perUnit.
+  - `g` : jamais déduit automatiquement.
+- **Disponible** : tous les ingrédients **obligatoires** ont un candidat (l'ingrédient ou un `subs`) en quantité suffisante.
+  Les facultatifs ne bloquent jamais.
+- **Servir** (onglet Barman) :
+  1. `askChoices` ouvre une fenêtre si besoin :
+     - une ligne obligatoire a plusieurs candidats en stock (citron frais ou jus en bouteille, œuf ou aquafaba) ;
+     - une ligne facultative a un ingrédient suivi en stock : choix « l'ingrédient » (coché par défaut) ou « Pas mis ».
+  2. Envoie l'action `serve` avec `choices = {indexDeLigne: idIngrédient}`. Une ligne facultative absente de choices
+     n'est pas déduite.
+  3. S'il manque des ingrédients, le serveur répond `needConfirm`. On demande « Servir quand même ? », puis
+     on renvoie avec `force: true`.
+  4. Un toast « Annuler » permet de renvoyer `unserve` avec les quantités déduites.
+- **Courses** : ingrédients en rupture ou bas, rangés en « À acheter » et « À préparer maison » selon `source`.
+  Le bouton ajoute `bottle`.
+- **Carte publique** : `publicMenu` n'expose ni les stocks ni les doses. Les « Créations maison » forment une
+  section à part, avec badge et créateur. La page se rafraîchit toutes les 15 s.
+- **Concurrence** : `admin.js` lit l'état et son etag, applique l'action, puis écrit avec `ifMatch`. En cas de
+  conflit, il réessaie (4 fois au maximum, et le 4e essai écrit en force). L'etag vient de `head()`, pas de `get()`
+  (bug corrigé : celui de `get()` faisait échouer toutes les écritures).
+
+## 7. Modifier les données (sans toucher aux stocks)
+
+Modifier `_seed.js` **ne change rien** en ligne. Pour changer des recettes ou des ingrédients en masse
+(ajouter des cocktails, changer une unité, rendre un ingrédient obligatoire, etc.) :
+
+1. Crée temporairement `api/migrate.js`, une fonction GET protégée par une **clé secrète aléatoire** passée
+   en `?key=`. Elle doit :
+   - faire `load()`, puis appliquer un `patch(state)` **idempotent** qui ne touche que les champs voulus,
+     **jamais `stock`** ;
+   - faire `save(state, etag, attempt===3)` dans une boucle de 4 essais (même schéma que `admin.js`) ;
+   - renvoyer un log de ce qui a changé.
+   Prévois un mode `?dry=1` qui affiche l'état visé sans rien écrire.
+2. Pousse, attends le déploiement, appelle l'URL une fois (dry, puis réel) et vérifie le log.
+3. **Supprime `api/migrate.js`** et repousse. Vérifie que l'URL répond 404.
+
+Pour un petit changement, Quentin peut aussi passer par l'onglet Édition ou Stock de l'appli.
+
+## 8. Déployer
+
+- Normalement : commit puis push sur `main`. Vercel construit et met en production tout seul.
+- Vérifier : le déploiement est READY, `GET /api/menu` répond 200, et la page se charge.
+- Le PIN peut être changé dans les variables d'environnement Vercel du projet, puis il faut redéployer.
+
+## 9. Historique des décisions
+
+- Une première version tournait comme artefact Claude. Elle est abandonnée, car les invités sans compte Claude
+  ne pouvaient pas voir la carte. Les anciens artefacts (appli, tableau à cocher, carte et fiches recettes en
+  design) ne sont **plus synchronisés** : seule le-bar.vercel.app compte.
+- Ajouts successifs :
+  - cocktails « Création maison » avec créateur ;
+  - « option » renommé en « facultatif » ;
+  - création d'un ingrédient directement depuis l'éditeur de cocktail ;
+  - œuf et aquafaba interchangeables ;
+  - jus de citron en bouteille ;
+  - choix de l'alternative au moment de servir ;
+  - catégorie **Shooters** (mini-guinness, b-52-maison, kamikaze, lemon-drop, tequila-paf, mango-fire) ;
+  - bitters facultatifs, puis bouton « + bouteille 100 ml » ;
+  - choix « Pas mis » pour les facultatifs au service.
+- Jusqu'à décembre 2026, le site était déployé en envoyant les fichiers directement à Vercel, et `build.mjs`
+  patchait `index.html` à la volée. Ces patchs sont maintenant intégrés à `index.html`, et le dépôt GitHub
+  est la source de vérité.
+
+## 10. Idées en attente (si Quentin les demande)
+
+- Repasser les bitters en **obligatoire** dans whisky-sour, old-fashioned et thynthyn quand il en aura acheté
+  (via une migration, section 7).
+- Le `trait` est affiché au singulier (« 98 trait ») : petite amélioration possible.
