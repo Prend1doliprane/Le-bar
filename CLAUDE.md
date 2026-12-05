@@ -168,7 +168,10 @@ reçoivent un suffixe aléatoire (`slug()`).
   journal n'existe que depuis déc. 2026). Périodes : soirée en cours, soirées passées, depuis toujours.
   Affiche : nombre servi, invités, alcool versé (cl des catégories Alcool + Liqueur), classement, consommation
   par ingrédient (≈ bouteilles), détail par invité. Annuler un service retire sa ligne du journal.
-- **Carte publique** : thème sombre « bar chic » (classe `body.night`, seulement sur la vue carte). Chaque cocktail a un
+- **Charte graphique** : thème sombre « bar chic » sur TOUTES les pages (classe `body.night` fixe, variables CSS
+  dans `:root`) : fond presque noir, or `#D8B26E`, titres en Cormorant Garamond, texte en Inter.
+  N'écris plus de couleurs claires en dur (`#fff`…) : utilise les variables (`--card`, `--field`, `--raise`, `--on`…).
+- **Carte publique** : Chaque cocktail a un
   verre dessiné (SVG) rempli de sa couleur. Barre de familles collante pour sauter d'une section à l'autre.
 - **Concurrence** : `admin.js` lit l'état et son etag, applique l'action, puis écrit avec `ifMatch`. En cas de
   conflit, il réessaie (4 fois au maximum, et le 4e essai écrit en force). L'etag vient de `head()`, pas de `get()`

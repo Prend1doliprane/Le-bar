@@ -7,12 +7,13 @@
 <title>Le Bar — la carte</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A8432A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16l-8 9z'/%3E%3Cpath d='M12 13v7M8 20h8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#FAF8F3;--card:#FFFFFF;--ink:#1C1A17;--sub:#5C564D;--line:#E4DED3;--accent:#A8432A;--accent-soft:#F6E6E0;--ok:#2F6B4F;--ok-soft:#E3F0E8;--warn:#8A5A00;--warn-soft:#FBF0D9;--bad:#A12A2A;--bad-soft:#F8E1E1}
+:root{color-scheme:dark;--bg:#12100E;--card:#1B1815;--field:#14110F;--raise:rgba(255,255,255,.04);--hover:rgba(255,255,255,.07);--ink:#F3ECE1;--on:#1A140C;--sub:#A99F91;--line:rgba(243,236,225,.13);--accent:#D8B26E;--accent-soft:rgba(216,178,110,.15);--ok:#8CCFA6;--ok-soft:rgba(140,207,166,.14);--warn:#E8C170;--warn-soft:rgba(232,193,112,.14);--bad:#E59584;--bad-soft:rgba(229,149,132,.14)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
-h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+h1,h2,h3,.brand{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;margin:0}
+.vt{font-size:42px;font-weight:500;line-height:1;margin-right:auto}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -20,9 +21,9 @@ button{cursor:pointer}
 .brand{font-size:22px;font-weight:800;letter-spacing:-.01em}
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 nav a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;color:var(--sub);font-weight:500}
-nav a:hover{background:#EFEBE3;color:var(--ink)}
-nav a[aria-current="page"]{background:var(--ink);color:#fff}
-.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;line-height:20px;text-align:center}
+nav a:hover{background:var(--hover);color:var(--ink)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--on)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--on);font-size:12px;line-height:20px;text-align:center}
 main{max-width:960px;margin:0 auto;padding:24px 16px 80px}
 .muted{color:var(--sub)}
 .hero{display:flex;flex-direction:column;gap:6px;margin-bottom:28px}
@@ -34,15 +35,15 @@ main{max-width:960px;margin:0 auto;padding:24px 16px 80px}
 .mi h3{font-size:18px;font-weight:700}
 .mi p{margin:2px 0 0;color:var(--sub);font-size:14px}
 .mi.off h3,.mi.off p{opacity:.45}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.pill{white-space:nowrap;display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .pill.ok{background:var(--ok-soft);color:var(--ok)}
 .pill.low{background:var(--warn-soft);color:var(--warn)}
 .pill.out{background:var(--bad-soft);color:var(--bad)}
-.pill.none{background:#EFEBE3;color:var(--sub)}
+.pill.none{background:var(--hover);color:var(--sub)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.card h3{font-size:20px;font-weight:700}
+.card h3{font-size:25px;font-weight:600;line-height:1.1}
 .chip{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .rows{display:flex;flex-direction:column}
 .row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -52,62 +53,63 @@ main{max-width:960px;margin:0 auto;padding:24px 16px 80px}
 .row.miss .name{color:var(--bad);font-weight:600}
 .method{font-size:13px;color:var(--sub);font-style:italic;margin:0}
 .warn{font-size:13px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:6px 10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
-.btn:hover{border-color:#CFC7B8}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:#8F3822}
-.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600}
+.btn:hover{border-color:var(--sub)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.btn.primary:hover{background:#E6C487}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--on)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
 .btn.danger{color:var(--bad)}
 .btn.sm{min-height:36px;padding:0 10px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-.search{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:#fff}
-.tbl-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.search{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--field)}
+.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line);background:#F7F4EE}
+th{text-align:left;font-weight:600;color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--raise)}
 td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
-td.cat{background:#F7F4EE;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+td.cat{background:var(--raise);font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
 .qty{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .step{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
 .step .btn{min-width:40px}
 .switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .switch input{width:20px;height:20px;accent-color:var(--accent)}
 .list{display:flex;flex-direction:column;gap:8px}
-.li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex-wrap:wrap}
 .li .grow{flex:1 1 180px}
 .li strong{font-weight:600}
-.section-t{font-size:22px;font-weight:700;margin:28px 0 12px}
-.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--sub)}
-#modal{position:fixed;inset:0;background:rgba(28,26,23,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:50}
+.section-t{font-size:28px;font-weight:500;margin:30px 0 12px}
+.empty{background:transparent;border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--sub)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:50}
 #modal.open{display:flex}
 .dlg{background:var(--bg);border-radius:16px;max-width:620px;width:100%;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.dlg h2{font-size:24px;font-weight:700}
+.dlg h2{font-size:30px;font-weight:600}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:13px;font-weight:600;color:var(--sub)}
-.field input,.field select,.field textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+.field input,.field select,.field textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--field)}
 .field textarea{min-height:80px;resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .item-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:6px;align-items:center}
-.item-row input,.item-row select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff;width:100%}
+.item-row input,.item-row select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--field);width:100%}
+.item-row input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--accent)}
 .item-row label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);white-space:nowrap}
 @media (max-width:560px){.item-row{grid-template-columns:1fr 1fr}.hero h1{font-size:36px}}
 .dlg-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;z-index:60;max-width:calc(100% - 24px)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;z-index:60;max-width:calc(100% - 24px)}
 #toast.show{display:flex}
-#toast button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;min-height:36px;padding:0 10px;font-weight:600}
+#toast button{background:transparent;border:1px solid rgba(26,20,12,.35);color:var(--on);border-radius:8px;min-height:36px;padding:0 10px;font-weight:600}
 .note{font-size:13px;color:var(--sub)}
 /* créations */
 .crea{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px 2px 7px;vertical-align:middle;white-space:nowrap}
 .crea svg{width:13px;height:13px;flex-shrink:0}
 .fam.crea-h h2{display:flex;align-items:center;gap:8px}
 .kind{display:flex;gap:8px;flex-wrap:wrap}
-.kind label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:500}
+.kind label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;font-weight:500}
 .kind label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .kind input{accent-color:var(--accent)}
-.newing{border:1px solid var(--accent);background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.hint{font-size:12px;color:var(--sub);background:#F1ECE3;border-radius:8px;padding:8px 10px}
+.newing{border:1px solid var(--accent);background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.hint{font-size:12px;color:var(--sub);background:var(--raise);border-radius:8px;padding:8px 10px}
 /* animations */
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
@@ -123,7 +125,7 @@ td.cat{background:#F7F4EE;font-family:'Bricolage Grotesque',sans-serif;font-weig
 .btn:active{transform:scale(.95)}
 nav a{transition:background-color .2s,color .2s}
 .card{transition:transform .2s ease,box-shadow .2s ease}
-.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(28,26,23,.09)}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .mi h3{transition:color .2s}
 .mi:not(.off):hover h3{color:var(--accent)}
 .pulse{animation:pulse .7s ease-out}
@@ -169,6 +171,9 @@ body.night .fam::before,body.night .fam::after{content:"";flex:0 1 56px;height:1
 .ck{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:14px 14px 14px 12px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(255,255,255,.02) 60%);border:1px solid color-mix(in srgb,var(--c) 24%,var(--line))}
 .gl{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--c) 32%,transparent),transparent 70%);flex-shrink:0}
 .gl svg{width:46px;height:46px}
+.gl.sm{width:44px;height:44px}.gl.sm svg{width:32px;height:32px}
+.card{border-top:3px solid color-mix(in srgb,var(--c,var(--line)) 70%,transparent)}
+.card-h{align-items:center}
 .ck h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;line-height:1.08}
 .ck p{margin:4px 0 0;font-size:13px;color:var(--sub);line-height:1.4}
 .ck .act{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px}
@@ -201,7 +206,7 @@ body.has-tray #toast{bottom:auto;top:76px}
 .ord{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px}
 .ord .gl{width:56px;height:56px}
 .ord .gl svg{width:42px;height:42px}
-.ord h3{font-size:21px;font-weight:700}
+.ord h3{font-size:25px;font-weight:600;line-height:1.1}
 .ord .who{font-weight:600}
 .ord .acts{grid-column:1/-1;display:flex;gap:8px}
 .ord .acts .btn.primary{flex:1}
@@ -209,21 +214,21 @@ body.has-tray #toast{bottom:auto;top:76px}
 /* Barman : stats */
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
 .chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--sub)}
-.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
-.tile .v{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile .v.small{font-size:20px;line-height:1.5}
+.tile .v{font-family:'Cormorant Garamond',Georgia,serif;font-size:38px;font-weight:600;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .v.small{font-size:26px;line-height:1.5}
 .tile .l{font-size:13px;color:var(--sub)}
 .bars{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .bar{display:grid;grid-template-columns:minmax(0,10em) 1fr 2.5em;gap:10px;align-items:center;font-size:14px;min-height:30px;border-radius:6px}
-.bar:hover{background:#F7F4EE}
+.bar:hover{background:var(--raise)}
 .bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .f{height:16px;border-radius:0 4px 4px 0;background:var(--accent);min-width:4px}
 .bar .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
 @media (max-width:480px){.bar{grid-template-columns:minmax(0,7.5em) 1fr 2.2em}}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.swatches label{position:relative;width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches label{position:relative;width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .swatches label:has(input:checked){box-shadow:0 0 0 2px var(--ink)}
 .swatches input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .swatches .auto{background:conic-gradient(#e8b04a,#e07a5f,#b388eb,#5fa8d3,#7fc8a9,#e8b04a)}
@@ -231,7 +236,7 @@ body.has-tray #toast{bottom:auto;top:76px}
 @media (max-width:700px){nav.many{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:-4px}nav.many::-webkit-scrollbar{display:none}nav.many a,nav.many .btn{flex:none}.top-in{gap:6px 16px;padding:10px 16px}}
 </style>
 </head>
-<body>
+<body class="night">
 <header class="top"><div class="top-in"><div class="brand">Le Bar</div><nav id="nav" aria-label="Sections"></nav></div></header>
 <main id="app"><p class="muted">Chargement de la carte…</p></main>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title"></div>
@@ -460,7 +465,6 @@ function askPin(){
   });
 }
 function render(){
-  const night=view()==='carte';document.body.classList.toggle('night',night);$('theme-color').content=night?'#12100E':'#FAF8F3';
   renderNav();renderTray();const a=$('app');
   if(S.dead){a.innerHTML='<div class="empty">'+esc(S.dead)+'</div>';return}
   if(!S.menu&&!unlocked()){a.innerHTML='<p class="muted">Chargement de la carte…</p>';return}
@@ -471,7 +475,7 @@ function render(){
 }
 let lastV=null,animT=null;
 function animateIn(v){if(v===lastV)return;lastV=v;const a=$('app');a.classList.remove('anim');void a.offsetWidth;a.querySelectorAll('.hero,.c-hero,.toolbar,.fam,.mi,.ck,.ord,.card,.li,.tbl-wrap,.empty,.tile,.bars').forEach((e,k)=>e.style.setProperty('--i',Math.min(k,24)));a.classList.add('anim');clearTimeout(animT);animT=setTimeout(()=>a.classList.remove('anim'),1600)}
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(modalOpen())closeModal();render();window.scrollTo(0,0)});
 function refresh(){
   if(modalOpen()){renderNav();const v=view();if(v!=='barman'&&v!=='edition')return}
   if(view()==='barman'&&$('blist')){renderNav();bList();return}
@@ -552,7 +556,7 @@ function renderTray(){
 let wake=null;
 function vCommandes(a){
   const p=S.settings.party||{},on=!!p.on;
-  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Commandes</h1></div>';
+  let h='<div class="toolbar"><h1 class="vt">Commandes</h1></div>';
   h+=on?'<div class="party-box on"><div class="grow"><strong>Soirée ouverte</strong> <span class="muted">depuis '+hm(p.start)+'</span><div class="note">Garde cette page ouverte : une sonnerie et une vibration t\'avertissent à chaque commande.</div></div><button class="btn" type="button" id="pOff">Fermer la soirée</button></div>'
     :'<div class="party-box"><div class="grow"><strong>Mode soirée fermé</strong><div class="note">Ouvre la soirée : un bouton « Commander » apparaît sur la carte des invités et leurs commandes arrivent ici.</div></div><button class="btn primary" type="button" id="pOn">Ouvrir la soirée</button></div>';
   const pend=pending();
@@ -582,7 +586,7 @@ function bList(){
   let h='<div class="cards">';
   for(const c of cs.sort((x,y)=>FAM.indexOf(x.family)-FAM.indexOf(y.family)||byOrder(x,y))){
     const ms=miss(c);
-    h+='<article class="card"><div class="card-h"><h3>'+esc(c.name)+'</h3><span class="chip">'+esc(c.family)+'</span></div>'+(isCrea(c)?'<div>'+creaBadge(c)+'</div>':'');
+    h+='<article class="card" style="--c:'+colorOf(c)+'"><div class="card-h"><div style="display:flex;align-items:center;gap:10px;min-width:0">'+glassBox(c).replace('class="gl"','class="gl sm"')+'<h3>'+esc(c.name)+'</h3></div><span class="chip">'+esc(c.family)+'</span></div>'+(isCrea(c)?'<div>'+creaBadge(c)+'</div>':'');
     if(ms.length)h+='<div class="warn">Manque : '+esc(ms.join(', '))+'</div>';
     h+='<div class="rows">';
     for(const it of (c.items||[])){
@@ -634,7 +638,7 @@ async function serve(id,force,choices,orderId){
 
 /* ---------- 6c. Vue Stock : ajuster les quantités, éditer un ingrédient ---------- */
 function vStock(a){
-  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Stock</h1><button class="btn dark" type="button" id="addIng">Ajouter un ingrédient</button></div>';
+  let h='<div class="toolbar"><h1 class="vt">Stock</h1><button class="btn dark" type="button" id="addIng">Ajouter un ingrédient</button></div>';
   h+='<label class="switch"><input type="checkbox" id="hideOut"'+(S.settings.hideOut?' checked':'')+'> Masquer de la carte les cocktails indisponibles</label>';
   h+='<p class="note">Laisse le stock vide (« Non suivi ») pour ce que tu ne veux pas compter. Les citrons et les œufs se comptent à la pièce : le jus est converti automatiquement.</p>';
   const list=ingsList();
@@ -698,7 +702,7 @@ function vCourses(a){
   const blocked=cocksList().filter(c=>c.onMenu!==false&&miss(c).length);
   const buy=need.filter(i=>i.source!=='Maison'),make=need.filter(i=>i.source==='Maison');
   const row=(i,verb)=>'<div class="li"><span class="pill '+status(i)+'">'+STAT[status(i)]+'</span><div class="grow"><strong>'+esc(i.name)+'</strong> <span class="muted">— reste '+fmt(i.stock)+' '+esc(i.unit)+'</span>'+(i.source==='Acheter ou maison'?' <span class="chip">ou maison</span>':'')+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+'</div>'+(i.bottle?'<button class="btn sm" type="button" data-d="'+esc(i.id)+'" data-v="'+i.bottle+'">'+verb+' (+'+(i.unit==='trait'?'1 bouteille':fmt(i.bottle)+' '+esc(i.unit))+')</button>':'')+'</div>';
-  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Courses</h1></div>';
+  let h='<div class="toolbar"><h1 class="vt">Courses</h1></div>';
   if(!need.length)h+='<div class="empty">Rien à racheter ni à préparer pour l\'instant. Les ingrédients apparaissent ici quand ils passent sous leur seuil d\'alerte.</div>';
   else{
     h+='<div class="toolbar" style="margin:8px 0 12px"><h2 class="section-t" style="margin:0;margin-right:auto">À acheter</h2>'+(buy.length?'<button class="btn dark sm" type="button" id="copy">Copier la liste</button>':'')+'</div>';
@@ -733,7 +737,7 @@ function vStats(a){
   let alc=0;for(const[k,v] of Object.entries(cons)){const i=S.ings[k];if(i&&i.unit==='cl'&&(i.cat==='Alcool'||i.cat==='Liqueur'))alc+=v}
   const guests={};for(const e of logs)if(e.g){const k=e.g.trim();(guests[k]=guests[k]||[]).push(e.n)}
   const gl=Object.entries(guests).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0],'fr'));
-  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Stats</h1></div>';
+  let h='<div class="toolbar"><h1 class="vt">Stats</h1></div>';
   h+='<div class="chips" role="group" aria-label="Période">'+ps.map(p=>'<button type="button" data-p="'+esc(p.k)+'" aria-pressed="'+(p===cur)+'">'+esc(p.l)+'</button>').join('')+'</div>';
   if(!total){a.innerHTML=h+'<div class="empty">'+(cur.all?'Aucun cocktail servi pour le moment.':'Aucun cocktail servi sur cette période.')+'<br>Chaque « Servir » (onglet Barman ou Commandes) est compté ici.</div>';bindStats(a);return}
   const tile=(v,l,small)=>'<div class="tile"><div class="v'+(small?' small':'')+'">'+v+'</div><div class="l">'+l+'</div></div>';
@@ -757,7 +761,7 @@ function bindStats(a){a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S
 
 /* ---------- 6e. Vue Édition : créer / modifier les cocktails ---------- */
 function vEdition(a){
-  let h='<div class="toolbar"><h1 style="font-size:32px;font-weight:800;margin-right:auto">Édition</h1><button class="btn dark" type="button" id="newC">Nouveau cocktail</button></div><p class="note">Décoche « Sur la carte » pour cacher un cocktail aux clients sans le supprimer.</p>';
+  let h='<div class="toolbar"><h1 class="vt">Édition</h1><button class="btn dark" type="button" id="newC">Nouveau cocktail</button></div><p class="note">Décoche « Sur la carte » pour cacher un cocktail aux clients sans le supprimer.</p>';
   const cs=cocksList();
   for(const f of FAM){const list=cs.filter(c=>c.family===f);if(!list.length)continue;h+='<div class="fam"><h2>'+esc(f)+'</h2></div><div class="list">';for(const c of list)h+='<div class="li"><div class="grow"><strong>'+esc(c.name)+'</strong>'+(isCrea(c)?' '+creaBadge(c):'')+'<div class="note">'+esc((c.items||[]).map(nm).join(', '))+'</div></div><label class="switch" style="min-height:40px"><input type="checkbox" data-menu="'+esc(c.id)+'"'+(c.onMenu!==false?' checked':'')+'> Sur la carte</label><button class="btn sm" type="button" data-ec="'+esc(c.id)+'">Modifier</button></div>';h+='</div>'}
   a.innerHTML=h;
