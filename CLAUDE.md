@@ -34,10 +34,10 @@ Deux services seulement : **Vercel** et **GitHub**. Pas de Supabase.
 
 | Quoi | Où |
 |---|---|
-| Code | GitHub, dépôt `le-bar` (privé). Chaque push sur `main` redéploie le site automatiquement. |
-| Hébergement | Vercel, équipe **we-caps** (`team_8TQD2t5e7nMdi6pXaxTHNEkd`), projet **le-bar** (`prj_c4AI8Aw0cU1MOAUNjeayk3H5hm5U`). Node 22.x, fonctions en région `cdg1` (Paris). |
+| Code | GitHub, dépôt **Prend1doliprane/Le-bar**. Chaque push sur `main` redéploie le site automatiquement (si le projet Vercel est bien relié à ce dépôt dans Settings → Git). |
+| Hébergement | Vercel, équipe **we-caps** (`team_8TQD2t5e7nMdi6pXaxTHNEkd`), projet **le-bar** (`prj_sAv2EgOu8UsDV8hhAf9NMKdGWKmS`, recréé le 5 déc. 2026 ; l'ancien `prj_c4AI8…` a été supprimé). Node 22.x, fonctions en région `cdg1` (Paris). |
 | Données | Vercel Blob, store privé **le-bar-data** (`store_PLyThueEtsHnN2hs`). Un seul fichier : `bar/state.json`. |
-| Variables d'env. | `BAR_PIN` (le code barman, sensible) et `BLOB_READ_WRITE_TOKEN` (créée automatiquement par le store). |
+| Variables d'env. | `BAR_PIN` (le code barman, sensible), `BLOB_STORE_ID` + `BLOB_WEBHOOK_PUBLIC_KEY` (ajoutées en connectant le store au projet : @vercel/blob s'authentifie alors par OIDC, sans `BLOB_READ_WRITE_TOKEN`). |
 
 `vercel.json` contient `buildCommand: node build.mjs` et `outputDirectory: public`. `build.mjs` copie simplement
 `index.html` dans `public/`. Les fichiers de `api/` deviennent des fonctions serverless : `/api/menu` et `/api/admin`.
@@ -180,6 +180,12 @@ Pour un petit changement, Quentin peut aussi passer par l'onglet Édition ou Sto
 - Jusqu'à décembre 2026, le site était déployé en envoyant les fichiers directement à Vercel, et `build.mjs`
   patchait `index.html` à la volée. Ces patchs sont maintenant intégrés à `index.html`, et le dépôt GitHub
   est la source de vérité.
+
+### Incident du 5 déc. 2026 (à ne pas reproduire)
+L'ancien projet Vercel a été supprimé et recréé depuis un modèle. Le store Blob a survécu (les stores sont au
+niveau de l'équipe), il a suffi de le reconnecter (Storage → le-bar-data → Connect Project), de remettre `BAR_PIN`,
+Node 22, région cdg1, et la protection SSO sur `preview` seulement. **Si un jour le projet est recréé : reconnecter
+le store existant, ne jamais en créer un nouveau** (il serait vide → `_seed.js` → stocks affichés à zéro).
 
 ## 10. Idées en attente (si Quentin les demande)
 
