@@ -17,6 +17,10 @@
 //                                   remet la commande en attente)
 //   party   {on}                 -> ouvre (on=true) ou ferme le mode soirée. Fermer range la soirée dans parties[].
 //   order   {id,status}          -> change le statut d'une commande : 'cancelled' (refusée) ou 'new' (remise en attente)
+//   stat    {id,delta,from,to}   -> corrige les stats à la main (onglet Stats), SANS toucher au stock :
+//                                   delta +1 ajoute un service "manuel" au journal (daté dans la période from..to),
+//                                   delta -1 retire le dernier service de ce cocktail dans la période.
+//                                   from absent = "Depuis toujours" : ne change que le compteur served.
 // Concurrence : lecture + modif + écriture avec etag, jusqu'à 4 essais ; le dernier écrit en force.
 import { timingSafeEqual, createHash } from 'node:crypto';
 import { load, save, Conflict } from './_store.js';
@@ -93,6 +97,24 @@ function apply(st,b){
         for(const o of (st.orders||[])) if(o.st==='new'){o.st='cancelled';o.done=Date.now();}
       }
       trimOrders(st);
+      return {changed:true};
+    }
+    case 'stat': {
+      needId(); const c=st.cocktails[id]; if(!c) throw new Error('not_found');
+      const up=num(b.delta)>0, from=num(b.from), to=num(b.to);
+      if(from==null){ c.served=Math.max(0,(c.served||0)+(up?1:-1)); return {changed:true}; }
+      st.log=Array.isArray(st.log)?st.log:[];
+      if(up){
+        const at=to!=null?Math.min(Date.now(),to-1):Date.now();
+        addLog(st,{id:rid(),at:Math.max(at,from),c:id,n:c.name,d:{},g:'',manual:true});
+        c.served=(c.served||0)+1;
+      }else{
+        const inP=e=>e.c===id&&e.at>=from&&(to==null||e.at<=to);
+        let k=-1; for(let i=st.log.length-1;i>=0;i--){ if(inP(st.log[i])&&st.log[i].manual){k=i;break} }
+        if(k<0) for(let i=st.log.length-1;i>=0;i--){ if(inP(st.log[i])){k=i;break} }
+        if(k<0) return {changed:false};
+        st.log.splice(k,1); c.served=Math.max(0,(c.served||0)-1);
+      }
       return {changed:true};
     }
     case 'order': {

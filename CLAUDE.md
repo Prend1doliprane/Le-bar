@@ -155,7 +155,10 @@ reçoivent un suffixe aléatoire (`slug()`).
 - **Mode soirée** (onglet Commandes) :
   - « Ouvrir la soirée » (action `party`) : `publicMenu` renvoie `party:true`, la carte affiche « Commander ».
   - L'invité donne son prénom (+ précision facultative) → `POST /api/order`. Refusé si soirée fermée, cocktail
-    indisponible ou hors carte, sans prénom, 3 commandes en attente pour ce prénom, ou 40 en attente au total.
+    hors carte, sans prénom, 3 commandes en attente pour ce prénom, ou 40 en attente au total.
+    Un cocktail **indisponible peut être commandé** (demande de Quentin) : sa carte garde sa couleur, affiche
+    « Il se peut que ce cocktail soit indisponible », la fenêtre de commande prévient l'invité, et la commande
+    porte `maybe:true` ; le barman voit « Manque : … » et décide de servir ou refuser.
     **Une commande ne touche jamais au stock.**
   - Le téléphone de l'invité garde ses ids (localStorage `bar-orders`) et suit le statut via `/api/menu?orders=` :
     bandeau « Mes commandes » (En préparation / Prêt ! / Annulée), il peut annuler tant que c'est en attente.
@@ -168,6 +171,9 @@ reçoivent un suffixe aléatoire (`slug()`).
   journal n'existe que depuis déc. 2026). Périodes : soirée en cours, soirées passées, depuis toujours.
   Affiche : nombre servi, invités, alcool versé (cl des catégories Alcool + Liqueur), classement, consommation
   par ingrédient (≈ bouteilles), détail par invité. Annuler un service retire sa ligne du journal.
+  Bouton **Corriger** : +/− par cocktail et « Ajouter un cocktail servi » (action `stat`). Ne touche jamais au
+  stock. Sur une période : ajoute une ligne `manual:true` au journal (sans quantités) ou retire la dernière ligne
+  de ce cocktail (les manuelles d'abord), et ajuste `served`. Sur « Depuis toujours » : ajuste seulement `served`.
 - **Charte graphique** : thème sombre « bar chic » sur TOUTES les pages (classe `body.night` fixe, variables CSS
   dans `:root`) : fond presque noir, or `#D8B26E`, titres en Cormorant Garamond, texte en Inter.
   N'écris plus de couleurs claires en dur (`#fff`…) : utilise les variables (`--card`, `--field`, `--raise`, `--on`…).

@@ -178,7 +178,9 @@ body.night .fam::before,body.night .fam::after{content:"";flex:0 1 56px;height:1
 .ck p{margin:4px 0 0;font-size:13px;color:var(--sub);line-height:1.4}
 .ck .act{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .ck .order-btn{min-height:40px;border-radius:999px;padding:0 20px;font-size:14px}
-.ck.off{opacity:.45;filter:saturate(.25)}
+.ck.off{border-style:dashed}
+.ck .maybe{font-size:12px;color:var(--warn);margin-right:auto;line-height:1.3}
+.ord-warn{font-size:13px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin:0}
 .ck .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
 .foot{text-align:center;margin-top:44px;font-size:12px;color:var(--sub);letter-spacing:.08em}
 .big-gl{display:grid;place-items:center;margin:0 auto}
@@ -223,6 +225,8 @@ body.has-tray #toast{bottom:auto;top:76px}
 .bars{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .bar{display:grid;grid-template-columns:minmax(0,10em) 1fr 2.5em;gap:10px;align-items:center;font-size:14px;min-height:30px;border-radius:6px}
 .bar:hover{background:var(--raise)}
+.bar.ed{grid-template-columns:minmax(0,1fr) auto}
+.bar.ed:hover{background:transparent}
 .bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .f{height:16px;border-radius:0 4px 4px 0;background:var(--accent);min-width:4px}
 .bar .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
@@ -329,7 +333,7 @@ const CATS=['Alcool','Liqueur','Sirop','Bitters','Frais','Soda'];
 // Unités : cl (liquides), pièce (citron, œuf : perUnit = cl de jus par pièce), g, trait (bitters, 1 bouteille 100 ml ≈ 100 traits).
 const UNITS=['cl','pièce','g','trait'];
 // S = tout l'état côté navigateur. pin vient de sessionStorage (oublié à la fermeture de l'onglet).
-const S={menu:null,ings:{},cocks:{},settings:{hideOut:false},orders:[],log:[],parties:[],pin:null,loaded:false,dead:null,q:'',busy:false,seen:null,fresh:new Set(),statP:null};
+const S={statEdit:false,menu:null,ings:{},cocks:{},settings:{hideOut:false},orders:[],log:[],parties:[],pin:null,loaded:false,dead:null,q:'',busy:false,seen:null,fresh:new Set(),statP:null};
 // MY = commandes passées par CE téléphone (invité), gardées 12 h dans localStorage pour suivre leur statut.
 const MY={list:[]};
 try{MY.list=JSON.parse(localStorage.getItem('bar-orders')||'[]').filter(o=>o&&o.id&&Date.now()-o.at<12*3600e3)}catch(e){}
@@ -495,7 +499,7 @@ function vCarte(a){
   if(!cs.length){a.innerHTML=h+'<div class="empty">La carte est vide pour le moment.</div>';return}
   const item=c=>{const off=!c.available;const ings=c.ingredients.map(i=>esc(i.name)+(i.optional?' <span style="opacity:.7">(facultatif)</span>':'')).join(' · ');
     return '<article class="ck'+(off?' off':'')+'" style="--c:'+colorOf(c)+'">'+glassBox(c)+'<div><h3>'+esc(c.name)+'</h3><p>'+ings+'</p>'+(isCrea(c)?'<div style="margin-top:7px">'+creaBadge(c)+'</div>':'')+'</div>'+
-      (off?'<div class="act"><span class="tag">Épuisé ce soir</span></div>':party?'<div class="act"><button class="btn primary order-btn" type="button" data-order="'+esc(c.id)+'">Commander</button></div>':'')+'</article>'};
+      (off||party?'<div class="act">'+(off?'<span class="maybe">Il se peut que ce cocktail soit indisponible</span>':'')+(party?'<button class="btn primary order-btn" type="button" data-order="'+esc(c.id)+'">Commander</button>':'')+'</div>':'')+'</article>'};
   const secs=[];
   for(const f of FAM){const list=cs.filter(c=>!isCrea(c)&&c.family===f);if(list.length)secs.push({t:f,list})}
   const creas=cs.filter(isCrea).sort((x,y)=>FAM.indexOf(x.family)-FAM.indexOf(y.family)||byOrder(x,y));
@@ -507,12 +511,12 @@ function vCarte(a){
   a.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const e=$('sec-'+b.dataset.sec);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})});
   a.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>orderCocktail(b.dataset.order));
 }
-const ORDER_ERR={closed:"La soirée n'est pas ouverte pour le moment.",unavailable:"Ce cocktail n'est plus disponible.",not_found:"Ce cocktail n'est plus à la carte.",guest:'Indique ton prénom.',too_many:'Tu as déjà 3 commandes en attente : patience !',full:'Le barman est débordé, réessaie dans un instant.'};
+const ORDER_ERR={closed:"La soirée n'est pas ouverte pour le moment.",not_found:"Ce cocktail n'est plus à la carte.",guest:'Indique ton prénom.',too_many:'Tu as déjà 3 commandes en attente : patience !',full:'Le barman est débordé, réessaie dans un instant.'};
 function orderCocktail(id){
   const c=(curMenu().cocktails||[]).find(x=>x.id===id);if(!c)return;
   let g='';try{g=localStorage.getItem('bar-guest')||''}catch(e){}
   openModal('<div class="big-gl">'+glassBox(c)+'</div><h2 id="dlg-title" class="serif" style="text-align:center;font-size:30px">'+esc(c.name)+'</h2><p class="note" style="text-align:center;margin:-8px 0 0">'+c.ingredients.map(i=>esc(i.name)).join(' · ')+'</p>'+
-    '<div class="field"><label for="o-g">Ton prénom</label><input id="o-g" autocomplete="given-name" maxlength="30" value="'+esc(g)+'"></div>'+
+    (c.available?'':'<p class="ord-warn" role="note">Il se peut que ce cocktail soit indisponible : il manque peut-être un ingrédient. Le barman te dira s’il peut le faire.</p>')+'<div class="field"><label for="o-g">Ton prénom</label><input id="o-g" autocomplete="given-name" maxlength="30" value="'+esc(g)+'"></div>'+
     '<div class="field"><label for="o-n">Une précision ? (facultatif)</label><input id="o-n" maxlength="120" placeholder="Sans glace, moins sucré…"></div>'+
     '<p class="note" id="o-err" role="alert" style="color:var(--bad);margin:0"></p><div class="dlg-actions"><button class="btn ghost" type="button" id="o-x">Annuler</button><button class="btn primary" type="button" id="o-ok">Envoyer au barman</button></div>',m=>{
     const gi=m.querySelector('#o-g'),ok=m.querySelector('#o-ok'),err=t=>{m.querySelector('#o-err').textContent=t;ok.disabled=false};
@@ -729,8 +733,8 @@ function vStats(a){
   const ps=periods(),cur=ps.find(p=>p.k===S.statP)||ps[0];
   const logs=S.log.filter(e=>e.at>=cur.from&&e.at<=cur.to);
   const counts={};
-  if(cur.all){for(const c of cocksList())if(c.served)counts[c.id]={n:c.name,v:c.served}}
-  else for(const e of logs){counts[e.c]=counts[e.c]||{n:(S.cocks[e.c]||{}).name||e.n,v:0};counts[e.c].v++}
+  if(cur.all){for(const c of cocksList())if(c.served)counts[c.id]={id:c.id,n:c.name,v:c.served}}
+  else for(const e of logs){counts[e.c]=counts[e.c]||{id:e.c,n:(S.cocks[e.c]||{}).name||e.n,v:0};counts[e.c].v++}
   const top=Object.values(counts).sort((x,y)=>y.v-x.v||x.n.localeCompare(y.n,'fr'));
   const total=top.reduce((s,x)=>s+x.v,0);
   const cons={};for(const e of logs)for(const[k,v] of Object.entries(e.d||{}))cons[k]=(cons[k]||0)+v;
@@ -739,12 +743,18 @@ function vStats(a){
   const gl=Object.entries(guests).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0],'fr'));
   let h='<div class="toolbar"><h1 class="vt">Stats</h1></div>';
   h+='<div class="chips" role="group" aria-label="Période">'+ps.map(p=>'<button type="button" data-p="'+esc(p.k)+'" aria-pressed="'+(p===cur)+'">'+esc(p.l)+'</button>').join('')+'</div>';
-  if(!total){a.innerHTML=h+'<div class="empty">'+(cur.all?'Aucun cocktail servi pour le moment.':'Aucun cocktail servi sur cette période.')+'<br>Chaque « Servir » (onglet Barman ou Commandes) est compté ici.</div>';bindStats(a);return}
+  // Mode "Corriger" : +/− par cocktail et ajout d'un cocktail oublié (action 'stat', le stock ne bouge pas).
+  const edit=S.statEdit,editBtn='<button class="btn sm'+(edit?' primary':'')+'" type="button" id="sEdit">'+(edit?'Terminé':'Corriger')+'</button>';
+  const editor=()=>'<div class="bars">'+top.map(x=>'<div class="bar ed"><span class="n">'+esc(x.n)+'</span><span class="step"><button class="btn sm" type="button" data-sd="'+esc(x.id)+'" aria-label="Retirer un '+esc(x.n)+'">−</button><span class="v" style="min-width:2.2em;text-align:center">'+x.v+'</span><button class="btn sm" type="button" data-su="'+esc(x.id)+'" aria-label="Ajouter un '+esc(x.n)+'">+</button></span></div>').join('')+
+    '<label class="sr" for="sAdd">Ajouter un cocktail servi</label><select id="sAdd" class="search" style="margin-top:8px;flex:none"><option value="">+ Ajouter un cocktail servi…</option>'+cocksList().filter(c=>!counts[c.id]).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select></div><p class="note">Corrige seulement les stats'+(cur.all?' (compteur total)':' de cette période')+' : le stock ne bouge pas.</p>';
+  if(!total&&!edit){a.innerHTML=h+'<div class="empty">'+(cur.all?'Aucun cocktail servi pour le moment.':'Aucun cocktail servi sur cette période.')+'<br>Chaque « Servir » (onglet Barman ou Commandes) est compté ici.<br><br>'+editBtn.replace('Corriger','Ajouter des cocktails servis')+'</div>';bindStats(a,cur);return}
+  if(!total){a.innerHTML=h+'<div class="toolbar" style="margin:0 0 12px"><h2 class="section-t" style="margin:0;margin-right:auto">Cocktails servis</h2>'+editBtn+'</div>'+editor();bindStats(a,cur);return}
   const tile=(v,l,small)=>'<div class="tile"><div class="v'+(small?' small':'')+'">'+v+'</div><div class="l">'+l+'</div></div>';
   h+='<div class="tiles">'+tile(total,'cocktail'+(total>1?'s':'')+' servi'+(total>1?'s':''))+(gl.length?tile(gl.length,'invité'+(gl.length>1?'s':'')+' servi'+(gl.length>1?'s':'')):'')+(alc?tile(alc>=100?fmt(alc/100)+' L':fmt(alc)+' cl','d\'alcool et liqueurs'):'')+tile(esc(top[0].n),'le plus servi ('+top[0].v+')',true)+'</div>';
   const mx=top[0].v;
-  h+='<h2 class="section-t">Les plus servis</h2><div class="bars">'+top.slice(0,12).map(x=>'<div class="bar" title="'+esc(x.n)+' : '+x.v+' servi'+(x.v>1?'s':'')+'"><span class="n">'+esc(x.n)+'</span><span><span class="f" style="display:block;width:'+Math.max(2,x.v/mx*100)+'%"></span></span><span class="v">'+x.v+'</span></div>').join('')+'</div>';
-  if(top.length>12)h+='<p class="note">+ '+(top.length-12)+' autres cocktails.</p>';
+  h+='<div class="toolbar" style="margin:30px 0 12px"><h2 class="section-t" style="margin:0;margin-right:auto">Les plus servis</h2>'+editBtn+'</div>';
+  if(edit)h+=editor();else h+='<div class="bars">'+top.slice(0,12).map(x=>'<div class="bar" title="'+esc(x.n)+' : '+x.v+' servi'+(x.v>1?'s':'')+'"><span class="n">'+esc(x.n)+'</span><span><span class="f" style="display:block;width:'+Math.max(2,x.v/mx*100)+'%"></span></span><span class="v">'+x.v+'</span></div>').join('')+'</div>';
+  if(!edit&&top.length>12)h+='<p class="note">+ '+(top.length-12)+' autres cocktails.</p>';
   const ci=Object.entries(cons).filter(([k])=>S.ings[k]).map(([k,v])=>({...S.ings[k],used:v})).sort((x,y)=>CATS.indexOf(x.cat)-CATS.indexOf(y.cat)||y.used-x.used);
   if(ci.length){
     h+='<h2 class="section-t">Ce qui a été consommé</h2><div class="tbl-wrap"><table><thead><tr><th>Ingrédient</th><th>Utilisé</th><th>≈ Bouteilles</th></tr></thead><tbody>';
@@ -755,9 +765,17 @@ function vStats(a){
   }
   if(cur.all)h+='<p class="note">« Depuis toujours » : le classement compte tous les services. Le détail de la consommation et des invités ne commence qu\'avec le mode soirée (déc. 2026).</p>';
   if(gl.length)h+='<h2 class="section-t">Par invité</h2><div class="list">'+gl.map(([g,l])=>'<div class="li"><div class="grow"><strong>'+esc(g)+'</strong> <span class="muted">— '+l.length+' cocktail'+(l.length>1?'s':'')+'</span><div class="note">'+esc(l.join(', '))+'</div></div></div>').join('')+'</div>';
-  a.innerHTML=h;bindStats(a);
+  a.innerHTML=h;bindStats(a,cur);
 }
-function bindStats(a){a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.statP=b.dataset.p;render()})}
+function bindStats(a,cur){
+  a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.statP=b.dataset.p;render()});
+  const e=$('sEdit');if(e)e.onclick=()=>{S.statEdit=!S.statEdit;render()};
+  const per=cur.all?{}:{from:cur.from,to:cur.to===Infinity?null:cur.to};
+  const fix=(id,delta)=>act('stat',{id,delta,...per});
+  a.querySelectorAll('[data-su]').forEach(b=>b.onclick=()=>fix(b.dataset.su,1));
+  a.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>fix(b.dataset.sd,-1));
+  const ad=$('sAdd');if(ad)ad.onchange=()=>{if(ad.value)fix(ad.value,1)};
+}
 
 /* ---------- 6e. Vue Édition : créer / modifier les cocktails ---------- */
 function vEdition(a){

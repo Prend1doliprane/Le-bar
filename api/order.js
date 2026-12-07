@@ -2,8 +2,10 @@
 // POST {action:'add', cocktail, guest, note} -> crée une commande 'new' et renvoie {order:{id,n,st}}
 // POST {action:'cancel', id}                 -> l'invité annule SA commande tant qu'elle est en attente
 // Le suivi des commandes (statut) passe par GET /api/menu?orders=id1,id2.
-// Garde-fous : mode soirée ouvert, cocktail sur la carte et disponible, prénom obligatoire,
+// Garde-fous : mode soirée ouvert, cocktail sur la carte, prénom obligatoire,
 // 3 commandes en attente max par prénom, 40 en attente max au total.
+// Un cocktail indisponible PEUT être commandé (l'invité est prévenu) : la commande porte maybe:true
+// et le barman voit ce qui manque avant de servir ou refuser.
 // ⚠ Ne touche jamais aux stocks : c'est le barman qui sert (onglet Commandes -> action serve).
 import { mutate } from './_store.js';
 import { missing } from './_logic.js';
@@ -30,12 +32,12 @@ export default async function handler(req,res){
       if(!p||!p.on) throw new Refuse('closed');
       const c=st.cocktails&&st.cocktails[b.cocktail];
       if(!c||c.onMenu===false) throw new Refuse('not_found');
-      if(missing(st,c).length) throw new Refuse('unavailable');
       const g=str(b.guest,30); if(!g) throw new Refuse('guest');
       const pending=st.orders.filter(o=>o.st==='new');
       if(pending.length>=40) throw new Refuse('full');
       if(pending.filter(o=>o.g.toLowerCase()===g.toLowerCase()).length>=3) throw new Refuse('too_many');
       const o={id:rid(),c:b.cocktail,n:c.name,g,note:str(b.note,120),at:Date.now(),st:'new'};
+      if(missing(st,c).length) o.maybe=true;
       st.orders.push(o); trimOrders(st);
       return {changed:true,out:{order:pub(o)}};
     });
